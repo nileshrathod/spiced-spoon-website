@@ -1,6 +1,7 @@
 import {lazy, Suspense, useCallback, useEffect, useState} from 'react';
 import {AboutSection} from './components/AboutSection';
 import {ContactSection} from './components/ContactSection';
+import {ErrorBoundary} from './components/ErrorBoundary';
 import {Footer} from './components/Footer';
 import {GallerySection} from './components/GallerySection';
 import {HeroSection} from './components/HeroSection';
@@ -15,8 +16,9 @@ const AdminApp = lazy(() =>
 
 function checkIsAdminRoute(): boolean {
   if (typeof window === 'undefined') return false;
-  const cleanPath = window.location.pathname.replace(/\/+$/, '');
-  return cleanPath.endsWith('/admin') || window.location.hash === '#/admin';
+  const cleanPath = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+  const cleanHash = window.location.hash.toLowerCase();
+  return cleanPath === '/admin' || cleanPath.endsWith('/admin') || cleanHash === '#/admin';
 }
 
 function getBasePath(): string {
@@ -103,8 +105,10 @@ function AppRouter() {
 
 export default function App() {
   return (
-    <SiteContentProvider>
-      <AppRouter />
-    </SiteContentProvider>
+    <ErrorBoundary>
+      <SiteContentProvider>
+        <AppRouter />
+      </SiteContentProvider>
+    </ErrorBoundary>
   );
 }

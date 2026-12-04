@@ -12,7 +12,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
  * - For a project repository (`https://<username>.github.io/<repo-name>/`),
  *   set VITE_BASE_PATH=/<repo-name>/ (automatically handled in `.github/workflows/deploy.yml`).
  */
-const base = process.env.VITE_BASE_PATH || '/';
+const rawBase = (process.env.VITE_BASE_PATH || '/').trim();
+const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
 
 export default defineConfig({
   base,

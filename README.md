@@ -13,10 +13,12 @@ Official static website and browser-based Content Studio (`/admin`) for **Spiced
 
 ```text
 public/
+├── .nojekyll                          # Disables Jekyll processing on GitHub Pages
 ├── 404.html                           # Theme-aware 404 page + /admin SPA redirect for GitHub Pages
+├── CNAME                              # Custom domain record (spicedspoon.krusone.com)
 ├── favicon.svg                        # Browser favicon derived from the Spiced Spoon emblem
 ├── robots.txt                         # Search engine indexing rules
-├── sitemap.xml                        # Static sitemap
+├── sitemap.xml                        # Static sitemap for https://spicedspoon.krusone.com/
 └── images/
     ├── branding/spiced-spoon-logo.svg # Brand logo
     ├── food/                          # Dish and hero photography

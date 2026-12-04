@@ -10,24 +10,27 @@
     />
     <meta name="theme-color" content="#6B1D2F" />
 
-    <!-- Open Graph / Social Sharing -->
+    <!-- Canonical & Open Graph / Social Sharing -->
+    <link rel="canonical" href="https://spicedspoon.krusone.com/" />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://spicedspoon.krusone.com/" />
     <meta property="og:site_name" content="Spiced Spoon" />
     <meta property="og:title" content="Spiced Spoon — Regina, Saskatchewan" />
     <meta
       property="og:description"
       content="Spiced Spoon is a newly opening local food business in Regina, Saskatchewan. Follow our official Instagram and Facebook channels for menu releases and opening news."
     />
-    <meta property="og:image" content="%BASE_URL%images/food/hero-spiced-table.jpg" />
+    <meta property="og:image" content="https://spicedspoon.krusone.com/images/food/hero-spiced-table.jpg" />
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://spicedspoon.krusone.com/" />
     <meta name="twitter:title" content="Spiced Spoon — Regina, Saskatchewan" />
     <meta
       name="twitter:description"
       content="Spiced Spoon is a newly opening local food business in Regina, Saskatchewan. Explore upcoming menu updates and follow us on Instagram and Facebook."
     />
-    <meta name="twitter:image" content="%BASE_URL%images/food/hero-spiced-table.jpg" />
+    <meta name="twitter:image" content="https://spicedspoon.krusone.com/images/food/hero-spiced-table.jpg" />
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
@@ -38,7 +41,7 @@
         try {
           var params = new URLSearchParams(window.location.search);
           var redirectedRoute = params.get('p');
-          if (redirectedRoute === '/admin') {
+          if (redirectedRoute && redirectedRoute.toLowerCase() === '/admin') {
             var base = '%BASE_URL%';
             if (!base.endsWith('/')) base += '/';
             window.history.replaceState(null, '', base + 'admin');
@@ -78,6 +81,8 @@
         "@context": "https://schema.org",
         "@type": "FoodEstablishment",
         "name": "Spiced Spoon",
+        "url": "https://spicedspoon.krusone.com/",
+        "image": "https://spicedspoon.krusone.com/images/food/hero-spiced-table.jpg",
         "description": "Newly opening local food business in Regina, Saskatchewan, Canada.",
         "address": {
           "@type": "PostalAddress",
