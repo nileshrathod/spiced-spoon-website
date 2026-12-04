@@ -1,0 +1,158 @@
+import {useEffect, useState} from 'react';
+import {Menu, Moon, Sun, X} from 'lucide-react';
+import {siteContent} from '../content/siteContent';
+import type {ThemeMode} from '../hooks/useTheme';
+import {assetUrl} from '../utils/assets';
+import {FacebookIcon, InstagramIcon} from './SocialIcons';
+
+interface NavbarProps {
+  theme: ThemeMode;
+  onToggleTheme: () => void;
+}
+
+const navLinks = [
+  {href: '#home', label: 'Home'},
+  {href: '#about', label: 'About'},
+  {href: '#menu', label: 'Menu'},
+  {href: '#gallery', label: 'Gallery'},
+  {href: '#whats-new', label: "What's New"},
+  {href: '#contact', label: 'Contact'},
+];
+
+export function Navbar({theme, onToggleTheme}: NavbarProps) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileOpen]);
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-[var(--ss-border)] bg-[var(--ss-bg)]/95 backdrop-blur-md transition-colors duration-200">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+        {/* Zone 1: Official Logo & Business Name */}
+        <a
+          href="#home"
+          onClick={() => setMobileOpen(false)}
+          className="flex items-center gap-3 whitespace-nowrap shrink-0 rounded-lg py-1 pr-2 transition-opacity hover:opacity-85"
+          aria-label={`${siteContent.businessName} — Return to top`}
+        >
+          <img
+            src={assetUrl(siteContent.logoPath)}
+            alt={siteContent.logoAlt}
+            width={36}
+            height={36}
+            className="w-9 h-9 rounded-lg object-contain shrink-0"
+          />
+          <span className="font-display text-xl font-semibold tracking-tight text-[var(--ss-text)]">
+            {siteContent.businessName}
+          </span>
+        </a>
+
+        {/* Zone 2: Single-line Primary Navigation */}
+        <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-7">
+          {navLinks.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className="relative py-1 text-sm font-medium text-[var(--ss-text-muted)] hover:text-[var(--ss-text)] transition-colors duration-200 whitespace-nowrap shrink-0 after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[1.5px] after:w-0 after:bg-[var(--ss-burgundy)] hover:after:w-full after:transition-all after:duration-200"
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+
+        {/* Zone 3: Theme Toggle & Mobile Menu Trigger */}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            className="inline-flex items-center justify-center gap-2 min-h-[42px] min-w-[42px] px-3 rounded-lg border border-[var(--ss-border)] bg-[var(--ss-surface)] text-[var(--ss-text)] hover:bg-[var(--ss-surface-alt)] transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0"
+          >
+            {theme === 'dark' ? (
+              <>
+                <Sun className="w-4 h-4 text-[var(--ss-gold)]" aria-hidden="true" />
+                <span className="hidden sm:inline text-xs font-medium">Light</span>
+              </>
+            ) : (
+              <>
+                <Moon className="w-4 h-4 text-[var(--ss-burgundy)]" aria-hidden="true" />
+                <span className="hidden sm:inline text-xs font-medium">Dark</span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-navigation-drawer"
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="lg:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg border border-[var(--ss-border)] bg-[var(--ss-surface)] text-[var(--ss-text)] hover:bg-[var(--ss-surface-alt)] transition-colors duration-200 cursor-pointer"
+          >
+            {mobileOpen ? (
+              <X className="w-5 h-5" aria-hidden="true" />
+            ) : (
+              <Menu className="w-5 h-5" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Collapsible Mobile Navigation */}
+      {mobileOpen && (
+        <div
+          id="mobile-navigation-drawer"
+          className="lg:hidden border-t border-[var(--ss-border)] bg-[var(--ss-surface)] px-4 sm:px-6 py-5"
+        >
+          <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
+            {navLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={() => setMobileOpen(false)}
+                className="min-h-[44px] flex items-center px-3 rounded-lg text-base font-medium text-[var(--ss-text)] hover:bg-[var(--ss-surface-alt)] transition-colors"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="mt-4 pt-4 border-t border-[var(--ss-border)] flex items-center justify-between gap-4">
+            <span className="text-xs text-[var(--ss-text-muted)]">
+              {siteContent.cityRegion}
+            </span>
+            <div className="flex items-center gap-2">
+              <a
+                href={siteContent.social.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Follow Spiced Spoon on Instagram"
+                className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg border border-[var(--ss-border)] text-[var(--ss-text)] hover:bg-[var(--ss-surface-alt)] transition-colors"
+              >
+                <InstagramIcon className="w-4 h-4" />
+              </a>
+              <a
+                href={siteContent.social.facebookUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Follow Spiced Spoon on Facebook"
+                className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg border border-[var(--ss-border)] text-[var(--ss-text)] hover:bg-[var(--ss-surface-alt)] transition-colors"
+              >
+                <FacebookIcon className="w-4 h-4" />
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}

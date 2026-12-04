@@ -1,0 +1,88 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * ============================================================================
+ * SPICED SPOON — THEME TOKENS & COLOR SYSTEM
+ * ============================================================================
+ * Edit these CSS variables to customize Spiced Spoon's palette for both
+ * light and dark themes in one place.
+ */
+:root {
+  --ss-bg: #faf7f2;
+  --ss-surface: #ffffff;
+  --ss-surface-alt: #f3ede4;
+  --ss-border: #e5ddd0;
+  --ss-text: #1c1917;
+  --ss-text-muted: #57534e;
+  --ss-burgundy: #6b1d2f;
+  --ss-burgundy-hover: #531523;
+  --ss-chilli: #b8292f;
+  --ss-gold: #7c5c1d;
+  --ss-gold-rule: #c59b48;
+  --ss-on-accent: #faf7f2;
+
+  --font-display: 'Playfair Display', Georgia, Cambria, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.dark {
+  --ss-bg: #121110;
+  --ss-surface: #1b1917;
+  --ss-surface-alt: #24211e;
+  --ss-border: #332e29;
+  --ss-text: #f4efe6;
+  --ss-text-muted: #b6aea2;
+  --ss-burgundy: #9e2f47;
+  --ss-burgundy-hover: #b43852;
+  --ss-chilli: #dc494e;
+  --ss-gold: #d4af63;
+  --ss-gold-rule: #d4af63;
+  --ss-on-accent: #faf7f2;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--ss-bg);
+    color: var(--ss-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--ss-bg);
+    color: var(--ss-text);
+    transition: background-color 200ms ease, color 200ms ease;
+    overflow-x: hidden;
+  }
+
+  .dark body {
+    letter-spacing: 0.01em;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ss-chilli);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

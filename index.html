@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Spiced Spoon — Newly Opening Food Business in Regina, SK</title>
+    <meta
+      name="description"
+      content="Spiced Spoon is a newly opening local food business in Regina, Saskatchewan. Explore upcoming menu details, culinary previews, and official social updates."
+    />
+    <meta name="theme-color" content="#6B1D2F" />
+
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Spiced Spoon" />
+    <meta property="og:title" content="Spiced Spoon — Regina, Saskatchewan" />
+    <meta
+      property="og:description"
+      content="Spiced Spoon is a newly opening local food business in Regina, Saskatchewan. Follow our official Instagram and Facebook channels for menu releases and opening news."
+    />
+    <meta property="og:image" content="./images/food/hero-spiced-table.jpg" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Spiced Spoon — Regina, Saskatchewan" />
+    <meta
+      name="twitter:description"
+      content="Spiced Spoon is a newly opening local food business in Regina, Saskatchewan. Explore upcoming menu updates and follow us on Instagram and Facebook."
+    />
+    <meta name="twitter:image" content="./images/food/hero-spiced-table.jpg" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+
+    <!-- Prevent flash of wrong theme on initial paint -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('spiced-spoon-theme');
+          var prefersDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = saved ? saved === 'dark' : prefersDark;
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = 'dark';
+          } else {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.style.colorScheme = 'light';
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FoodEstablishment",
+        "name": "Spiced Spoon",
+        "description": "Newly opening local food business in Regina, Saskatchewan, Canada.",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Regina",
+          "addressRegion": "SK",
+          "addressCountry": "CA"
+        },
+        "sameAs": [
+          "https://www.instagram.com/spicedspoon/",
+          "https://www.facebook.com/profile.php?id=61596132060531&sk=photos"
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

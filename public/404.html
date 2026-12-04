@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page Not Found — Spiced Spoon</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <style>
+      :root {
+        --bg: #faf7f2;
+        --surface: #ffffff;
+        --border: #e5ddd0;
+        --text: #1c1917;
+        --muted: #57534e;
+        --accent: #6b1d2f;
+        --on-accent: #faf7f2;
+      }
+      html.dark {
+        --bg: #121110;
+        --surface: #1b1917;
+        --border: #332e29;
+        --text: #f4efe6;
+        --muted: #b6aea2;
+        --accent: #9e2f47;
+        --on-accent: #faf7f2;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      main {
+        max-width: 460px;
+        width: 100%;
+        padding: 32px;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        text-align: center;
+      }
+      h1 {
+        margin: 12px 0 8px;
+        font-family: Georgia, serif;
+        font-size: 1.75rem;
+      }
+      p {
+        margin: 0 0 24px;
+        color: var(--muted);
+        line-height: 1.6;
+        font-size: 0.95rem;
+      }
+      a {
+        display: inline-block;
+        padding: 12px 22px;
+        border-radius: 8px;
+        background: var(--accent);
+        color: var(--on-accent);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+    </style>
+    <script>
+      try {
+        var saved = localStorage.getItem('spiced-spoon-theme');
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved ? saved === 'dark' : prefersDark) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <main>
+      <p style="margin-bottom: 4px; font-weight: 600;">404</p>
+      <h1>Page not found</h1>
+      <p>The page you requested could not be found on the Spiced Spoon website.</p>
+      <a href="./">Return to Spiced Spoon</a>
+    </main>
+  </body>
+</html>

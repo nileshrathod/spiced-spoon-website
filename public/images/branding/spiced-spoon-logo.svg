@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" role="img" aria-label="Spiced Spoon emblem">
+  <rect width="120" height="120" rx="28" fill="#6B1D2F"/>
+  <rect x="6" y="6" width="108" height="108" rx="22" stroke="#C9A254" stroke-width="2" stroke-opacity="0.75"/>
+  <!-- Warm spice bowl / star-anise accent -->
+  <circle cx="76" cy="40" r="14" stroke="#C9A254" stroke-width="2" stroke-opacity="0.85"/>
+  <path d="M76 29V51M65 40H87M68.2 32.2L83.8 47.8M83.8 32.2L68.2 47.8" stroke="#C9A254" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="76" cy="40" r="3" fill="#FAF5EC"/>
+  <!-- Classic tasting spoon silhouette -->
+  <path d="M44 30C35.7 30 29 37.6 29 47C29 54.4 33.2 60.7 39.2 63.1L37.5 91.5C37.3 94.6 39.8 97.2 42.9 97.2H45.1C48.2 97.2 50.7 94.6 50.5 91.5L48.8 63.1C54.8 60.7 59 54.4 59 47C59 37.6 52.3 30 44 30Z" fill="#FAF5EC"/>
+  <ellipse cx="44" cy="46.5" rx="8.2" ry="10.8" fill="#B8292F" fill-opacity="0.22"/>
+  <circle cx="44" cy="46.5" r="2.6" fill="#B8292F"/>
+</svg>
