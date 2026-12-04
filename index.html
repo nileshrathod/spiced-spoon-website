@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Spiced Spoon — Newly Opening Food Business in Regina, SK</title>
+    <title>Spiced Spoon — Indian Snacks & Beverages in Regina, SK</title>
     <meta
       name="description"
-      content="Spiced Spoon is a newly opening local food business in Regina, Saskatchewan. Explore upcoming menu details, culinary previews, and official social updates."
+      content="Spiced Spoon at 2104A Grant Road, Regina, Saskatchewan. Explore our Opening Day Specials on Vada Pav, Kathi Roll, Pani Puri, Indian Tea, Mango Lassi, Cold Cocoa, and combo deals."
     />
     <meta name="theme-color" content="#6B1D2F" />
 
@@ -15,10 +15,10 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://spicedspoon.krusone.com/" />
     <meta property="og:site_name" content="Spiced Spoon" />
-    <meta property="og:title" content="Spiced Spoon — Regina, Saskatchewan" />
+    <meta property="og:title" content="Spiced Spoon — Indian Snacks & Beverages in Regina, SK" />
     <meta
       property="og:description"
-      content="Spiced Spoon is a newly opening local food business in Regina, Saskatchewan. Follow our official Instagram and Facebook channels for menu releases and opening news."
+      content="Join Spiced Spoon at 2104A Grant Road, Regina, SK for Opening Day Specials on Sunday, December 6, 2026 (10:00 AM – 6:00 PM). Call or WhatsApp 306-351-2130."
     />
     <meta property="og:image" content="https://spicedspoon.krusone.com/images/food/hero-spiced-table.jpg" />
 
@@ -28,11 +28,13 @@
     <meta name="twitter:title" content="Spiced Spoon — Regina, Saskatchewan" />
     <meta
       name="twitter:description"
-      content="Spiced Spoon is a newly opening local food business in Regina, Saskatchewan. Explore upcoming menu updates and follow us on Instagram and Facebook."
+      content="Indian snacks, brewed tea, and chilled beverages at 2104A Grant Road, Regina, SK. Opening Day Specials Dec 6, 2026."
     />
     <meta name="twitter:image" content="https://spicedspoon.krusone.com/images/food/hero-spiced-table.jpg" />
 
-    <!-- Favicon -->
+    <!-- Favicons (Official Spiced Spoon Chilli Emblem PNG + SVG) -->
+    <link rel="icon" type="image/png" sizes="192x192" href="%BASE_URL%favicon.png" />
+    <link rel="apple-touch-icon" href="%BASE_URL%favicon.png" />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
 
     <!-- Restore /admin route when redirected from GitHub Pages 404.html -->
@@ -50,20 +52,36 @@
       })();
     </script>
 
-    <!-- Prevent flash of wrong theme on initial paint -->
+    <!-- Prevent flash of wrong theme on initial paint (supports light, dark, and system) -->
     <script>
       (function () {
         try {
-          var pubRaw = localStorage.getItem('spiced-spoon-published-v1');
+          var pubRaw = localStorage.getItem('spiced-spoon-published-v2');
           var adminMode = null;
           if (pubRaw) {
             var pubObj = JSON.parse(pubRaw);
-            if (pubObj && pubObj.theme && (pubObj.theme.mode === 'dark' || pubObj.theme.mode === 'light')) {
+            if (
+              pubObj &&
+              pubObj.theme &&
+              (pubObj.theme.mode === 'dark' ||
+                pubObj.theme.mode === 'light' ||
+                pubObj.theme.mode === 'system')
+            ) {
               adminMode = pubObj.theme.mode;
             }
           }
           var saved = localStorage.getItem('spiced-spoon-theme');
-          var isDark = saved ? saved === 'dark' : adminMode ? adminMode === 'dark' : false;
+          var osDark =
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = saved
+            ? saved === 'dark'
+            : adminMode === 'system'
+              ? osDark
+              : adminMode
+                ? adminMode === 'dark'
+                : false;
+
           if (isDark) {
             document.documentElement.classList.add('dark');
             document.documentElement.style.colorScheme = 'dark';
@@ -83,9 +101,13 @@
         "name": "Spiced Spoon",
         "url": "https://spicedspoon.krusone.com/",
         "image": "https://spicedspoon.krusone.com/images/food/hero-spiced-table.jpg",
-        "description": "Newly opening local food business in Regina, Saskatchewan, Canada.",
+        "telephone": "+1-306-351-2130",
+        "priceRange": "$",
+        "servesCuisine": "Indian Snacks & Beverages",
+        "description": "Indian snacks, hot beverages, cold drinks, and combo deals at 2104A Grant Road in Regina, Saskatchewan.",
         "address": {
           "@type": "PostalAddress",
+          "streetAddress": "2104A Grant Road",
           "addressLocality": "Regina",
           "addressRegion": "SK",
           "addressCountry": "CA"

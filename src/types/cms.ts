@@ -1,10 +1,13 @@
 export type ThemePresetId =
   | 'light'
   | 'dark'
+  | 'system'
   | 'warm-cream'
   | 'elegant'
   | 'modern-minimal'
   | 'custom';
+
+export type ThemePolarityMode = 'light' | 'dark' | 'system';
 
 export type ButtonStyleOption = 'rounded' | 'pill' | 'sharp';
 export type CardStyleOption = 'bordered' | 'shadow' | 'tinted';
@@ -13,7 +16,7 @@ export type FooterAppearanceOption = 'surface' | 'dark-contrast' | 'minimal';
 
 export interface ThemeConfig {
   presetId: ThemePresetId;
-  mode: 'light' | 'dark';
+  mode: ThemePolarityMode;
   primaryColor: string;
   secondaryColor: string;
   accentColor: string;
@@ -71,12 +74,47 @@ export interface CmsMenuCategory {
 
 export type DietaryIndicator = 'unspecified' | 'veg' | 'non-veg';
 
+export type PricingDisplayMode = 'both' | 'regular-only' | 'special-only';
+
+export interface PricingDisplayConfig {
+  mode: PricingDisplayMode;
+  showSpecialPrices: boolean;
+  autoHideAfterEventEnd: boolean;
+  defaultPromoStartDate: string;
+  defaultPromoEndDate: string;
+}
+
+export interface OpeningAnnouncementConfig {
+  enabled: boolean;
+  badgeText: string;
+  headline: string;
+  tagline: string;
+  subheadline: string;
+  eventDateIso: string;
+  eventDateLabel: string;
+  eventTimeLabel: string;
+  address: string;
+  phone: string;
+  whatsapp: string;
+  primaryCtaLabel: string;
+  primaryCtaTarget: string;
+  secondaryCtaLabel: string;
+}
+
 export interface CmsMenuItem {
   id: string;
   name: string;
   categoryId: string;
   description: string;
-  price: string | null;
+  /** Structured numeric CAD prices */
+  regularPrice: number | null;
+  specialPrice: number | null;
+  isSpecialActive: boolean;
+  specialStartDate: string | null;
+  specialEndDate: string | null;
+  isCombo: boolean;
+  /** Legacy formatted string price preserved for backward import compatibility */
+  price?: string | null;
   imagePath: string | null;
   imageAlt: string;
   localMediaId?: string | null;
@@ -146,6 +184,8 @@ export interface CmsSiteConfig {
   schemaVersion: number;
   updatedAt: string;
   theme: ThemeConfig;
+  pricingDisplay: PricingDisplayConfig;
+  openingAnnouncement: OpeningAnnouncementConfig;
   homepage: {
     eyebrow: string;
     headline: string;
@@ -188,6 +228,7 @@ export interface CmsSiteConfig {
     heading: string;
     intro: string;
     phone: string | null;
+    whatsapp: string | null;
     email: string | null;
     cityMapsFallbackUrl: string;
   };

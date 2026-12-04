@@ -112,3 +112,21 @@
   border: 1px solid var(--ss-border);
   background-color: var(--ss-surface-alt);
 }
+
+.ss-admin-root {
+  color: #0f172a;
+  color-scheme: light;
+}
+
+.ss-admin-root input:not([type='checkbox']):not([type='radio']):not([type='color']),
+.ss-admin-root textarea,
+.ss-admin-root select {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+.ss-admin-root input::placeholder,
+.ss-admin-root textarea::placeholder {
+  color: #64748b;
+}
+

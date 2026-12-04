@@ -18,8 +18,8 @@ import {
 } from '../utils/localMediaStore';
 import {buildZipBlob, type ZipInputFile} from '../utils/zipBuilder';
 
-const DRAFT_STORAGE_KEY = 'spiced-spoon-draft-v1';
-const PUBLISHED_STORAGE_KEY = 'spiced-spoon-published-v1';
+const DRAFT_STORAGE_KEY = 'spiced-spoon-draft-v2';
+const PUBLISHED_STORAGE_KEY = 'spiced-spoon-published-v2';
 const VISITOR_THEME_KEY = 'spiced-spoon-theme';
 
 function computeRepoBaseline(): CmsSiteConfig {
@@ -56,6 +56,11 @@ function getInitialVisitorMode(): 'light' | 'dark' | null {
   return null;
 }
 
+function getSystemDarkPreference(): boolean {
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+
 function hexToRgb(hex: string): {r: number; g: number; b: number} | null {
   const clean = hex.replace('#', '').trim();
   if (clean.length === 3) {
@@ -90,43 +95,57 @@ function getReadableOnColor(hex: string): string {
   return luminance > 0.62 ? '#181415' : '#faf7f2';
 }
 
+export interface ResolvedThemeResult {
+  theme: ThemeConfig;
+  resolvedMode: 'light' | 'dark';
+}
+
 function resolveEffectiveTheme(
   adminTheme: ThemeConfig,
   visitorOverride: 'light' | 'dark' | null,
   followVisitorOsTheme: boolean,
-): ThemeConfig {
-  let desiredMode: 'light' | 'dark' = adminTheme.mode;
+  systemPrefersDark: boolean,
+): ResolvedThemeResult {
+  let desiredMode: 'light' | 'dark';
 
   if (visitorOverride) {
     desiredMode = visitorOverride;
-  } else if (
-    followVisitorOsTheme &&
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-color-scheme: dark)').matches
-  ) {
+  } else if (adminTheme.mode === 'system') {
+    desiredMode = systemPrefersDark ? 'dark' : 'light';
+  } else if (followVisitorOsTheme && systemPrefersDark) {
     desiredMode = 'dark';
+  } else {
+    desiredMode = adminTheme.mode;
   }
 
-  if (desiredMode === adminTheme.mode) {
-    return adminTheme;
+  // If admin selected explicit light or dark matching desiredMode and not system, keep tokens verbatim
+  if (adminTheme.mode !== 'system' && desiredMode === adminTheme.mode) {
+    return {theme: adminTheme, resolvedMode: desiredMode};
   }
 
-  // Adapt canvas/surface/text tokens cleanly while preserving admin primary/accent & layout choices
+  // Adapt canvas/surface/text tokens cleanly while preserving primary/accent & component styles
   const targetPreset =
     THEME_PRESETS.find((p) => p.id === (desiredMode === 'dark' ? 'dark' : 'light')) ??
     THEME_PRESETS[0];
 
   return {
-    ...adminTheme,
-    mode: desiredMode,
-    backgroundColor: targetPreset.config.backgroundColor,
-    surfaceColor: targetPreset.config.surfaceColor,
-    surfaceAltColor: targetPreset.config.surfaceAltColor,
-    borderColor: targetPreset.config.borderColor,
-    textColor: targetPreset.config.textColor,
-    textMutedColor: targetPreset.config.textMutedColor,
-    secondaryColor:
-      desiredMode === 'dark' ? '#d4af63' : adminTheme.secondaryColor,
+    resolvedMode: desiredMode,
+    theme: {
+      ...adminTheme,
+      mode: desiredMode,
+      backgroundColor: targetPreset.config.backgroundColor,
+      surfaceColor: targetPreset.config.surfaceColor,
+      surfaceAltColor: targetPreset.config.surfaceAltColor,
+      borderColor: targetPreset.config.borderColor,
+      textColor: targetPreset.config.textColor,
+      textMutedColor: targetPreset.config.textMutedColor,
+      primaryColor:
+        desiredMode === 'dark' && adminTheme.presetId === 'system'
+          ? targetPreset.config.primaryColor
+          : adminTheme.primaryColor,
+      secondaryColor:
+        desiredMode === 'dark' ? '#d4af63' : adminTheme.secondaryColor,
+    },
   };
 }
 
@@ -143,9 +162,9 @@ interface SiteContentContextValue {
   hasUnpublishedDraftChanges: boolean;
   /** True when browser has overrides vs original repo files */
   hasBrowserLocalOverrides: boolean;
-  /** Effective theme mode on the public website */
+  /** Effective polarity ('light' | 'dark') on the public website */
   effectiveThemeMode: 'light' | 'dark';
-  /** Active effective theme config */
+  /** Active effective theme config with concrete colors */
   effectiveTheme: ThemeConfig;
   /** Whether temporary preview mode is active */
   isPreviewActive: boolean;
@@ -175,12 +194,30 @@ export function SiteContentProvider({children}: {children: ReactNode}) {
     loadStoredConfig(PUBLISHED_STORAGE_KEY, REPO_BASELINE_CONFIG),
   );
   const [draftConfig, setDraftConfig] = useState<CmsSiteConfig>(() =>
-    loadStoredConfig(DRAFT_STORAGE_KEY, loadStoredConfig(PUBLISHED_STORAGE_KEY, REPO_BASELINE_CONFIG)),
+    loadStoredConfig(
+      DRAFT_STORAGE_KEY,
+      loadStoredConfig(PUBLISHED_STORAGE_KEY, REPO_BASELINE_CONFIG),
+    ),
   );
   const [isPreviewActive, setIsPreviewActive] = useState(false);
   const [visitorOverride, setVisitorOverride] = useState<'light' | 'dark' | null>(
     getInitialVisitorMode,
   );
+  const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(
+    getSystemDarkPreference,
+  );
+
+  // Listen to OS/System light/dark changes
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleChange = (e: MediaQueryListEvent) => {
+      setSystemPrefersDark(e.matches);
+    };
+    setSystemPrefersDark(mq.matches);
+    mq.addEventListener('change', handleChange);
+    return () => mq.removeEventListener('change', handleChange);
+  }, []);
 
   // Persist draft edits automatically in browser localStorage
   useEffect(() => {
@@ -193,30 +230,32 @@ export function SiteContentProvider({children}: {children: ReactNode}) {
 
   const publicConfig = isPreviewActive ? draftConfig : publishedConfig;
 
-  const effectiveTheme = useMemo(
+  const {theme: effectiveTheme, resolvedMode: effectiveThemeMode} = useMemo(
     () =>
       resolveEffectiveTheme(
         publicConfig.theme,
         publicConfig.websiteSettings.enableVisitorThemeToggle ? visitorOverride : null,
         publicConfig.websiteSettings.followVisitorOsTheme,
+        systemPrefersDark,
       ),
     [
       publicConfig.theme,
       publicConfig.websiteSettings.enableVisitorThemeToggle,
       publicConfig.websiteSettings.followVisitorOsTheme,
       visitorOverride,
+      systemPrefersDark,
     ],
   );
 
   // Apply active theme tokens globally to documentElement for public website
   useEffect(() => {
     const root = document.documentElement;
-    if (effectiveTheme.mode === 'dark') {
+    if (effectiveThemeMode === 'dark') {
       root.classList.add('dark');
     } else {
       root.classList.remove('dark');
     }
-    root.style.colorScheme = effectiveTheme.mode;
+    root.style.colorScheme = effectiveThemeMode;
 
     root.style.setProperty('--ss-bg', effectiveTheme.backgroundColor);
     root.style.setProperty('--ss-surface', effectiveTheme.surfaceColor);
@@ -229,7 +268,7 @@ export function SiteContentProvider({children}: {children: ReactNode}) {
       '--ss-burgundy-hover',
       shiftHexLuminance(
         effectiveTheme.primaryColor,
-        effectiveTheme.mode === 'dark' ? 16 : -16,
+        effectiveThemeMode === 'dark' ? 16 : -16,
       ),
     );
     root.style.setProperty('--ss-chilli', effectiveTheme.accentColor);
@@ -252,7 +291,6 @@ export function SiteContentProvider({children}: {children: ReactNode}) {
       effectiveTheme.buttonStyle === 'sharp' ? '0.375rem' : '1rem';
     root.style.setProperty('--ss-card-radius', cardRadius);
 
-    // Sync document title & meta description dynamically
     if (publicConfig.websiteSettings.seoTitle) {
       document.title = publicConfig.websiteSettings.seoTitle;
     }
@@ -260,7 +298,7 @@ export function SiteContentProvider({children}: {children: ReactNode}) {
     if (metaDesc && publicConfig.websiteSettings.seoDescription) {
       metaDesc.setAttribute('content', publicConfig.websiteSettings.seoDescription);
     }
-  }, [effectiveTheme, publicConfig.websiteSettings]);
+  }, [effectiveTheme, effectiveThemeMode, publicConfig.websiteSettings]);
 
   const updateDraft = useCallback(
     (updater: (prev: CmsSiteConfig) => CmsSiteConfig) => {
@@ -304,7 +342,6 @@ export function SiteContentProvider({children}: {children: ReactNode}) {
       setDraftConfig(nextDraft);
       setPublishedConfig(nextDraft);
       setIsPreviewActive(false);
-      // Reset visitor light/dark override so admin's saved theme takes immediate visible effect
       setVisitorOverride(null);
       try {
         window.localStorage.removeItem(VISITOR_THEME_KEY);
@@ -344,7 +381,7 @@ export function SiteContentProvider({children}: {children: ReactNode}) {
 
   const toggleVisitorLightDark = useCallback(() => {
     setVisitorOverride((prev) => {
-      const current = prev ?? effectiveTheme.mode;
+      const current = prev ?? effectiveThemeMode;
       const next: 'light' | 'dark' = current === 'dark' ? 'light' : 'dark';
       try {
         window.localStorage.setItem(VISITOR_THEME_KEY, next);
@@ -353,7 +390,7 @@ export function SiteContentProvider({children}: {children: ReactNode}) {
       }
       return next;
     });
-  }, [effectiveTheme.mode]);
+  }, [effectiveThemeMode]);
 
   const clearVisitorThemeOverride = useCallback(() => {
     setVisitorOverride(null);
@@ -402,7 +439,6 @@ export function SiteContentProvider({children}: {children: ReactNode}) {
         return currentPath;
       };
 
-      // Map all local media references inside config to their repository public/ relative paths
       if (baseConfig.homepage.heroLocalMediaId) {
         baseConfig.homepage.heroImagePath =
           resolveMediaRef(
@@ -474,7 +510,7 @@ export function SiteContentProvider({children}: {children: ReactNode}) {
               '',
               '1. Extract this archive into the root of your Spiced Spoon repository.',
               '   - `src/content/publishedSiteConfig.json` updates your live theme, menu,',
-              '     homepage, business info, events, announcements, and social links.',
+              '     combos, Opening Day banner, business info, events, announcements, and social links.',
               '   - Any files inside `public/` (new gallery photos, logos, or PDF menus)',
               '     are automatically placed into `public/images/...` and `public/pdfs/...`.',
               '',
@@ -590,7 +626,7 @@ export function SiteContentProvider({children}: {children: ReactNode}) {
         repoBaseline: REPO_BASELINE_CONFIG,
         hasUnpublishedDraftChanges,
         hasBrowserLocalOverrides,
-        effectiveThemeMode: effectiveTheme.mode,
+        effectiveThemeMode,
         effectiveTheme,
         isPreviewActive,
         setPreviewActive: setIsPreviewActive,

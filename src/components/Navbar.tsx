@@ -10,10 +10,10 @@ interface NavbarProps {
 
 const navLinks = [
   {href: '#home', label: 'Home'},
-  {href: '#about', label: 'About'},
   {href: '#menu', label: 'Menu'},
+  {href: '#combos', label: 'Combos'},
   {href: '#gallery', label: 'Gallery'},
-  {href: '#whats-new', label: "What's New"},
+  {href: '#about', label: 'About'},
   {href: '#contact', label: 'Contact'},
 ];
 
@@ -30,6 +30,9 @@ export function Navbar({onOpenAdmin}: NavbarProps) {
 
   const {business, social, websiteSettings} = publicConfig;
   const logoSrc = useResolvedAssetUrl(business.logoPath, business.logoLocalMediaId);
+  const isWordmarkLogo =
+    !business.logoLocalMediaId &&
+    business.logoPath.includes('spiced-spoon-logo');
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -84,26 +87,50 @@ export function Navbar({onOpenAdmin}: NavbarProps) {
       )}
 
       <header className={`sticky top-0 z-40 transition-colors duration-200 ${headerClasses}`}>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
-          {/* Zone 1: Official Logo & Business Name */}
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
+          {/* Zone 1: Official Spiced Spoon Logo */}
           <a
             href="#home"
             onClick={() => setMobileOpen(false)}
-            className="flex items-center gap-3 whitespace-nowrap shrink-0 rounded-lg py-1 pr-2 transition-opacity hover:opacity-85"
+            className="flex items-center gap-3 whitespace-nowrap shrink-0 rounded-lg py-1 transition-opacity hover:opacity-90"
             aria-label={`${business.businessName} — Return to top`}
           >
-            {logoSrc && (
-              <img
-                src={logoSrc}
-                alt={business.logoAlt}
-                width={36}
-                height={36}
-                className="w-9 h-9 rounded-lg object-contain shrink-0"
-              />
+            {logoSrc ? (
+              isWordmarkLogo ? (
+                <span
+                  className={`inline-flex items-center rounded-lg transition-colors ${
+                    effectiveThemeMode === 'dark'
+                      ? 'bg-[#faf7f2] px-2.5 py-1 shadow-xs'
+                      : ''
+                  }`}
+                >
+                  <img
+                    src={logoSrc}
+                    alt={business.logoAlt}
+                    width={140}
+                    height={53}
+                    className="h-9 sm:h-10 w-auto object-contain shrink-0"
+                  />
+                </span>
+              ) : (
+                <>
+                  <img
+                    src={logoSrc}
+                    alt={business.logoAlt}
+                    width={36}
+                    height={36}
+                    className="w-9 h-9 rounded-lg object-contain shrink-0"
+                  />
+                  <span className="font-display text-xl font-semibold tracking-tight text-[var(--ss-text)]">
+                    {business.businessName}
+                  </span>
+                </>
+              )
+            ) : (
+              <span className="font-display text-xl font-semibold tracking-tight text-[var(--ss-text)]">
+                {business.businessName}
+              </span>
             )}
-            <span className="font-display text-xl font-semibold tracking-tight text-[var(--ss-text)]">
-              {business.businessName}
-            </span>
           </a>
 
           {/* Zone 2: Single-line Primary Navigation */}
@@ -189,7 +216,7 @@ export function Navbar({onOpenAdmin}: NavbarProps) {
 
             <div className="mt-4 pt-4 border-t border-[var(--ss-border)] flex items-center justify-between gap-4">
               <span className="text-xs text-[var(--ss-text-muted)]">
-                {business.cityRegion}
+                {business.streetAddress ?? business.cityRegion}
               </span>
               <div className="flex items-center gap-2">
                 {social.instagramUrl && (

@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {Check, Eye, RotateCcw, Save} from 'lucide-react';
+import {Check, Eye, Monitor, Moon, RotateCcw, Save, Sun} from 'lucide-react';
 import {DEFAULT_SITE_CONFIG} from '../../content/defaultSiteConfig';
 import {THEME_PRESETS} from '../../content/themePresets';
 import {useSiteContent} from '../../context/SiteContentContext';
@@ -9,11 +9,38 @@ import type {
   FooterAppearanceOption,
   HeaderAppearanceOption,
   ThemeConfig,
+  ThemePolarityMode,
 } from '../../types/cms';
 
 interface AdminThemeSectionProps {
   onPreviewSite: () => void;
 }
+
+const MODE_OPTIONS: {
+  id: ThemePolarityMode;
+  label: string;
+  desc: string;
+  icon: typeof Sun;
+}[] = [
+  {
+    id: 'light',
+    label: 'Light Theme',
+    desc: 'Warm linen canvas with crisp daylight typography and high contrast.',
+    icon: Sun,
+  },
+  {
+    id: 'dark',
+    label: 'Dark Theme',
+    desc: 'Deep charcoal dining palette with warm gold and chilli highlights.',
+    icon: Moon,
+  },
+  {
+    id: 'system',
+    label: 'System Theme',
+    desc: 'Automatically follows each visitor device OS light or dark setting.',
+    icon: Monitor,
+  },
+];
 
 export function AdminThemeSection({onPreviewSite}: AdminThemeSectionProps) {
   const {
@@ -30,6 +57,19 @@ export function AdminThemeSection({onPreviewSite}: AdminThemeSectionProps) {
     setThemeDraft(next);
     updateDraft((prev) => ({...prev, theme: next}));
     setSavedNotice(null);
+  };
+
+  const handleSelectMode = (mode: ThemePolarityMode) => {
+    const matchingPreset = THEME_PRESETS.find((p) => p.id === mode);
+    if (matchingPreset) {
+      syncToContextDraft({...matchingPreset.config});
+    } else {
+      syncToContextDraft({
+        ...themeDraft,
+        presetId: 'custom',
+        mode,
+      });
+    }
   };
 
   const handleSelectPreset = (presetId: (typeof THEME_PRESETS)[number]['id']) => {
@@ -49,7 +89,7 @@ export function AdminThemeSection({onPreviewSite}: AdminThemeSectionProps) {
   const handleSaveTheme = () => {
     applyAdminThemeLive(themeDraft);
     setSavedNotice(
-      'Theme saved and applied to the public website in this browser. Export your config in Import & Export before pushing to GitHub Pages.',
+      'Theme saved and applied to the public website in this browser. Export your package in Import and Export before pushing to GitHub Pages.',
     );
   };
 
@@ -72,8 +112,8 @@ export function AdminThemeSection({onPreviewSite}: AdminThemeSectionProps) {
         <div>
           <h2 className="text-xl font-bold text-slate-900">Theme Settings</h2>
           <p className="text-sm text-slate-600 mt-1">
-            Select a restaurant theme preset or customize colors, buttons,
-            cards, header, and footer across the entire public website.
+            Switch between Light, Dark, and System themes, choose curated
+            restaurant presets, or customize brand colors and component styles.
           </p>
         </div>
 
@@ -115,6 +155,55 @@ export function AdminThemeSection({onPreviewSite}: AdminThemeSectionProps) {
         </div>
       )}
 
+      {/* Primary Light / Dark / System Selector */}
+      <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+        <div>
+          <h3 className="text-base font-semibold text-slate-900">
+            Site Theme Mode (Light / Dark / System)
+          </h3>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Controls the default appearance of the public website while keeping
+            the admin panel crisp and readable.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {MODE_OPTIONS.map((opt) => {
+            const Icon = opt.icon;
+            const isSelected = themeDraft.mode === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => handleSelectMode(opt.id)}
+                className={`text-left rounded-xl border p-4 transition-all cursor-pointer ${
+                  isSelected
+                    ? 'border-[#6B1D2F] ring-2 ring-[#6B1D2F]/20 bg-slate-50'
+                    : 'border-slate-200 hover:border-slate-400 bg-white'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <div className="flex items-center gap-2">
+                    <Icon className="w-4 h-4 text-[#6B1D2F]" aria-hidden="true" />
+                    <span className="font-semibold text-sm text-slate-900">
+                      {opt.label}
+                    </span>
+                  </div>
+                  {isSelected && (
+                    <span className="text-xs font-semibold text-[#6B1D2F]">
+                      Active
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  {opt.desc}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Visual Preset Cards */}
       <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
         <div>
@@ -142,7 +231,6 @@ export function AdminThemeSection({onPreviewSite}: AdminThemeSectionProps) {
                     : 'border-slate-200 hover:border-slate-400 bg-white'
                 }`}
               >
-                {/* Live Mini Preview Box */}
                 <div
                   className="rounded-lg p-3.5 border mb-3 space-y-2.5"
                   style={{
@@ -171,7 +259,7 @@ export function AdminThemeSection({onPreviewSite}: AdminThemeSectionProps) {
                               : '6px',
                       }}
                     >
-                      View Menu
+                      Explore Menu
                     </span>
                   </div>
 
@@ -183,10 +271,10 @@ export function AdminThemeSection({onPreviewSite}: AdminThemeSectionProps) {
                     }}
                   >
                     <p className="font-semibold" style={{color: c.textColor}}>
-                      Featured Dish Card
+                      Vada Pav (2 Pieces)
                     </p>
                     <p style={{color: c.textMutedColor}}>
-                      Sample surface, typography &amp; accent
+                      $4.99 CAD Opening Special
                     </p>
                   </div>
 
@@ -262,7 +350,7 @@ export function AdminThemeSection({onPreviewSite}: AdminThemeSectionProps) {
                     value={themeDraft[field.key]}
                     onChange={(e) => handleColorChange(field.key, e.target.value)}
                     aria-label={`${field.label} hex code`}
-                    className="flex-1 min-h-[38px] px-3 rounded-lg border border-slate-300 text-xs font-mono text-slate-800"
+                    className="flex-1 min-h-[38px] px-3 rounded-lg border border-slate-300 text-xs font-mono text-slate-800 bg-white"
                   />
                 </div>
               </div>
@@ -274,7 +362,7 @@ export function AdminThemeSection({onPreviewSite}: AdminThemeSectionProps) {
               htmlFor="theme-base-mode"
               className="block text-xs font-medium text-slate-700 mb-1"
             >
-              Base Polarity (Light / Dark)
+              Base Polarity (Light / Dark / System)
             </label>
             <select
               id="theme-base-mode"
@@ -283,20 +371,21 @@ export function AdminThemeSection({onPreviewSite}: AdminThemeSectionProps) {
                 syncToContextDraft({
                   ...themeDraft,
                   presetId: 'custom',
-                  mode: e.target.value as 'light' | 'dark',
+                  mode: e.target.value as ThemePolarityMode,
                 })
               }
               className="w-full min-h-[40px] px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900"
             >
               <option value="light">Light Mode</option>
               <option value="dark">Dark Mode</option>
+              <option value="system">System (Match Device OS)</option>
             </select>
           </div>
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
           <h3 className="text-base font-semibold text-slate-900">
-            Component &amp; Chrome Styles
+            Component Styles &amp; Banner Shortcut
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -397,13 +486,24 @@ export function AdminThemeSection({onPreviewSite}: AdminThemeSectionProps) {
             </div>
           </div>
 
-          <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-600 leading-relaxed">
-            <strong>Visitor Toggle Interaction:</strong> Saving a theme here
-            sets the public default for all visitors and clears any temporary
-            local toggle override in this browser. If the public Light/Dark
-            toggle is enabled in Website Settings, visitors can still switch
-            their own light/dark preference without altering your button, card,
-            header, or brand accent choices.
+          <div className="pt-2 border-t border-slate-100">
+            <label className="flex items-center gap-2.5 text-sm font-medium text-slate-800">
+              <input
+                type="checkbox"
+                checked={draftConfig.openingAnnouncement.enabled}
+                onChange={(e) =>
+                  updateDraft((prev) => ({
+                    ...prev,
+                    openingAnnouncement: {
+                      ...prev.openingAnnouncement,
+                      enabled: e.target.checked,
+                    },
+                  }))
+                }
+                className="w-4 h-4 accent-[#6B1D2F]"
+              />
+              <span>Show Opening Day Specials Announcement Banner</span>
+            </label>
           </div>
         </div>
       </div>

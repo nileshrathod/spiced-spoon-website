@@ -14,9 +14,35 @@ const albumMapping: Record<string, GalleryAlbum> = {
 };
 
 export const DEFAULT_SITE_CONFIG: CmsSiteConfig = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   updatedAt: '2026-12-04T00:00:00.000Z',
   theme: {...THEME_PRESETS[0].config},
+
+  pricingDisplay: {
+    mode: 'both',
+    showSpecialPrices: true,
+    autoHideAfterEventEnd: true,
+    defaultPromoStartDate: '',
+    defaultPromoEndDate: '2026-12-06',
+  },
+
+  openingAnnouncement: {
+    enabled: true,
+    badgeText: 'The Perfect Pinch of Spice',
+    headline: 'Spiced Spoon: Opening Day Specials!',
+    tagline: 'Deliciously Diverse',
+    subheadline:
+      'Join us for our opening celebration and enjoy special prices on delicious Indian snacks and beverages!',
+    eventDateIso: '2026-12-06',
+    eventDateLabel: 'Sunday, December 6, 2026',
+    eventTimeLabel: '10:00 AM to 6:00 PM',
+    address: '2104A Grant Road, Regina, Saskatchewan',
+    phone: '306-351-2130',
+    whatsapp: '306-351-2130',
+    primaryCtaLabel: 'Explore Our Menu',
+    primaryCtaTarget: '#menu',
+    secondaryCtaLabel: 'Get Directions',
+  },
 
   homepage: {
     eyebrow: siteContent.hero.eyebrow,
@@ -28,15 +54,17 @@ export const DEFAULT_SITE_CONFIG: CmsSiteConfig = {
     primaryCtaLabel: siteContent.hero.primaryCtaLabel,
     primaryCtaTarget: '#menu',
     secondaryCtaLabel: siteContent.hero.secondaryCtaLabel,
-    secondaryCtaTarget: '#gallery',
+    secondaryCtaTarget:
+      siteContent.contact.mapsUrl || siteContent.contact.cityMapsFallbackUrl,
     showPromotionalBanner: false,
     promotionalBannerText: '',
-    promotionalBannerLinkLabel: 'Learn more',
-    promotionalBannerLinkUrl: '#whats-new',
+    promotionalBannerLinkLabel: 'View Specials',
+    promotionalBannerLinkUrl: '#menu',
     showFeaturedMenuOnHome: true,
     showFeaturedEventsOnHome: true,
-    showOpeningAnnouncementBanner: false,
-    openingAnnouncementText: '',
+    showOpeningAnnouncementBanner: true,
+    openingAnnouncementText:
+      'Opening Day Specials on Sunday, December 6, 2026 (10:00 AM – 6:00 PM) at 2104A Grant Road, Regina, SK.',
     aboutHeading: siteContent.about.heading,
     aboutLead: siteContent.about.lead,
     aboutParagraphs: [...siteContent.about.paragraphs],
@@ -59,10 +87,11 @@ export const DEFAULT_SITE_CONFIG: CmsSiteConfig = {
   },
 
   contact: {
-    heading: 'Connect with Spiced Spoon',
+    heading: 'Visit or Contact Spiced Spoon',
     intro:
-      'Serving Regina, Saskatchewan, Canada. Verified street address, phone, and hours will be posted here as soon as our doors open.',
+      'Visit us at 2104A Grant Road in Regina, Saskatchewan, or call/WhatsApp 306-351-2130 for menu inquiries and Opening Day updates.',
     phone: siteContent.contact.phone,
+    whatsapp: siteContent.contact.whatsapp,
     email: siteContent.contact.email,
     cityMapsFallbackUrl: siteContent.contact.cityMapsFallbackUrl,
   },
@@ -77,9 +106,9 @@ export const DEFAULT_SITE_CONFIG: CmsSiteConfig = {
   },
 
   websiteSettings: {
-    seoTitle: 'Spiced Spoon — Newly Opening Food Business in Regina, SK',
+    seoTitle: 'Spiced Spoon — Indian Snacks & Beverages in Regina, SK',
     seoDescription:
-      'Spiced Spoon is a newly opening local food business in Regina, Saskatchewan. Explore upcoming menu details, culinary previews, and official social updates.',
+      'Spiced Spoon at 2104A Grant Road, Regina, Saskatchewan. Explore our Opening Day Specials on Vada Pav, Kathi Roll, Pani Puri, Indian Tea, Mango Lassi, Cold Cocoa, and combo deals.',
     enableVisitorThemeToggle: true,
     followVisitorOsTheme: false,
     showPdfMenuSection: true,
@@ -99,14 +128,19 @@ export const DEFAULT_SITE_CONFIG: CmsSiteConfig = {
     id: item.id,
     name: item.name,
     categoryId: item.category,
-    description: item.description ?? '',
-    price: item.price ?? null,
-    imagePath: item.imagePath ?? null,
-    imageAlt: item.imageAlt ?? item.name,
+    description: item.description,
+    regularPrice: item.regularPrice,
+    specialPrice: item.specialPrice,
+    isSpecialActive: item.isSpecialActive,
+    specialStartDate: item.specialStartDate,
+    specialEndDate: item.specialEndDate,
+    isCombo: item.isCombo,
+    imagePath: item.imagePath,
+    imageAlt: item.imageAlt,
     localMediaId: null,
-    dietary: 'unspecified',
+    dietary: 'veg',
     available: true,
-    featured: idx < 3,
+    featured: Boolean(item.featured),
     displayOrder: idx + 1,
   })),
 
@@ -127,7 +161,24 @@ export const DEFAULT_SITE_CONFIG: CmsSiteConfig = {
     localMediaId: null,
   })),
 
-  events: [],
+  events: [
+    {
+      id: 'opening-day-dec-6-2026',
+      title: 'Spiced Spoon Opening Day Celebration',
+      dateLabel: 'Sunday, December 6, 2026 · 10:00 AM – 6:00 PM',
+      location: '2104A Grant Road, Regina, SK',
+      description:
+        'Celebrate our opening day with special introductory CAD prices on Vada Pav, Kathi Roll, Pani Puri, hot tea & coffee, cold drinks, and Opening Combo Deals.',
+      imagePath: 'images/food/hero-spiced-table.jpg',
+      imageAlt: 'Spiced Spoon Opening Day spread',
+      localMediaId: null,
+      linkUrl: '#menu',
+      linkLabel: 'View Opening Specials',
+      featured: true,
+      published: true,
+      displayOrder: 1,
+    },
+  ],
 
   announcements: announcements.map((ann, idx) => ({
     id: ann.id,

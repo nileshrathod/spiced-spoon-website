@@ -114,21 +114,21 @@ export function AdminDashboardShell({
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900 flex flex-col lg:flex-row">
+    <div className="ss-admin-root min-h-screen bg-slate-100 text-slate-900 flex flex-col lg:flex-row">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-slate-200 bg-white">
-        <div className="h-16 px-4 border-b border-slate-200 flex items-center gap-3">
+        <div className="h-16 px-4 border-b border-slate-200 flex items-center gap-2.5">
           {logoSrc && (
             <img
               src={logoSrc}
               alt={draftConfig.business.logoAlt}
-              width={32}
+              width={86}
               height={32}
-              className="w-8 h-8 rounded-lg object-contain shrink-0"
+              className="h-8 w-auto max-w-[96px] rounded object-contain shrink-0"
             />
           )}
           <div className="min-w-0">
-            <p className="text-sm font-bold text-slate-900 truncate">
+            <p className="text-xs font-bold text-slate-900 truncate">
               {draftConfig.business.businessName}
             </p>
             <p className="text-[11px] text-slate-500 truncate">

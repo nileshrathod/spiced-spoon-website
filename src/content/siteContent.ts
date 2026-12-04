@@ -2,10 +2,6 @@
  * ============================================================================
  * SPICED SPOON — BUSINESS INFORMATION & COPY CONFIGURATION
  * ============================================================================
- * Edit this file to update business details, contact information, opening
- * hours, social media links, and website copy without modifying components.
- *
- * Leave optional contact fields as `null` until they are officially confirmed.
  */
 
 export interface OpeningHourRow {
@@ -45,17 +41,12 @@ export interface SiteContent {
     }[];
   };
   contact: {
-    /** Exact street address when confirmed, e.g. "1234 Albert Street, Regina, SK" */
     streetAddress: string | null;
-    /** Optional Google Maps URL; if null and streetAddress is set, one is built automatically */
     mapsUrl: string | null;
-    /** Confirmed telephone number, e.g. "(306) 555-0140" */
     phone: string | null;
-    /** Confirmed business email, e.g. "hello@spicedspoon.ca" — enables the email inquiry composer */
+    whatsapp: string | null;
     email: string | null;
-    /** Confirmed opening hours; leave empty until opening hours are finalized */
     openingHours: OpeningHourRow[];
-    /** General city-level map search used until an exact street address is added */
     cityMapsFallbackUrl: string;
   };
   footer: {
@@ -66,8 +57,8 @@ export interface SiteContent {
 export const siteContent: SiteContent = {
   businessName: 'Spiced Spoon',
   cityRegion: 'Regina, Saskatchewan, Canada',
-  logoPath: 'images/branding/spiced-spoon-logo.svg',
-  logoAlt: 'Spiced Spoon emblem',
+  logoPath: 'images/branding/spiced-spoon-logo.png',
+  logoAlt: 'Spiced Spoon — Deliciously Diverse official logo',
 
   social: {
     instagramUrl: 'https://www.instagram.com/spicedspoon/',
@@ -77,54 +68,62 @@ export const siteContent: SiteContent = {
   },
 
   hero: {
-    eyebrow: 'Regina, Saskatchewan · Newly Opening',
+    eyebrow: '2104A Grant Road · Regina, Saskatchewan',
     headline: 'Spiced Spoon',
     description:
-      'A newly opening local food business in Regina, Saskatchewan. Follow our official Instagram and Facebook pages for upcoming menu releases, opening details, and kitchen updates.',
-    primaryCtaLabel: 'View Menu',
-    secondaryCtaLabel: 'Explore Gallery',
+      'Deliciously Diverse Indian snacks, warm masala chai, and chilled beverages in Regina, Saskatchewan. Join us for our Opening Day celebration on Sunday, December 6, 2026.',
+    primaryCtaLabel: 'Explore Our Menu',
+    secondaryCtaLabel: 'Get Directions',
     imagePath: 'images/food/hero-spiced-table.jpg',
     imageAlt:
-      'Editorial dining table spread with spiced ceramic bowls, fresh herbs, flatbread, and whole spices in brass dishes',
+      'Spiced Spoon dining table spread with spiced dishes, fresh herbs, flatbread, and whole aromatics',
   },
 
   about: {
-    heading: 'Preparing to welcome Regina',
-    lead: 'Spiced Spoon is a new local food venture preparing to open in Regina, Saskatchewan.',
+    heading: 'The Perfect Pinch of Spice in Regina',
+    lead: 'Spiced Spoon brings freshly prepared Indian street snacks, brewed chai, and chilled house drinks to 2104A Grant Road in Regina, Saskatchewan.',
     paragraphs: [
-      'As we finalize our kitchen preparations, menu lineup, and opening schedule, this site brings together everything guests need in one clean place—from upcoming menu previews to direct links to our social channels.',
-      'Full details on our signature dishes, culinary background, and opening day announcements will be published directly from our official Instagram and Facebook updates.',
+      'From crisp potato fritters tucked inside soft Vada Pav buns and spiced Kathi Rolls to crunchy Pani Puri served with tangy spiced water, every dish is crafted for fresh flavour and welcoming local hospitality.',
+      'Visit us for Opening Day on Sunday, December 6, 2026 from 10:00 AM to 6:00 PM to enjoy special introductory pricing on individual favourites and Opening Combo Deals.',
     ],
     imagePath: 'images/gallery/handcrafted-spice-craft.jpg',
     imageAlt:
       'Handcrafted wooden tasting spoon alongside whole cardamom pods, cinnamon sticks, dried red chillies, and ground spices on dark slate',
     highlights: [
       {
-        title: 'Local to Regina',
-        detail: 'Built to serve our neighbours across Regina, Saskatchewan with welcoming hospitality.',
+        title: 'Regina Location',
+        detail: 'Find us at 2104A Grant Road, Regina, SK — convenient neighbourhood pickup and counter service.',
       },
       {
-        title: 'Thoughtful Preparation',
-        detail: 'Menu selections, ingredients, and pricing will be shared clearly here as soon as finalized.',
+        title: 'Opening Day Specials',
+        detail: 'Introductory CAD pricing on snacks, hot tea, coffee, mango lassi, cold cocoa, and combos on Dec 6.',
       },
       {
-        title: 'Direct Updates',
-        detail: 'Official announcements, photos, and opening news are shared first on Instagram and Facebook.',
+        title: 'Direct Call & WhatsApp',
+        detail: 'Reach our kitchen team directly at 306-351-2130 or follow @spicedspoon on Instagram & Facebook.',
       },
     ],
   },
 
   contact: {
-    streetAddress: null,
-    mapsUrl: null,
-    phone: null,
+    streetAddress: '2104A Grant Road, Regina, Saskatchewan',
+    mapsUrl:
+      'https://www.google.com/maps/search/?api=1&query=2104A+Grant+Road%2C+Regina%2C+SK',
+    phone: '306-351-2130',
+    whatsapp: '306-351-2130',
     email: null,
-    openingHours: [],
-    cityMapsFallbackUrl: 'https://www.google.com/maps/search/?api=1&query=Regina%2C+Saskatchewan%2C+Canada',
+    openingHours: [
+      {
+        days: 'Opening Day · Sunday, Dec 6, 2026',
+        hours: '10:00 AM – 6:00 PM',
+      },
+    ],
+    cityMapsFallbackUrl:
+      'https://www.google.com/maps/search/?api=1&query=2104A+Grant+Road%2C+Regina%2C+SK',
   },
 
   footer: {
     summary:
-      'A newly opening local food business in Regina, Saskatchewan. Connect with us on Instagram and Facebook for opening news and menu updates.',
+      'Authentic Indian snacks, hot tea, and chilled beverages at 2104A Grant Road in Regina, Saskatchewan. Call or WhatsApp 306-351-2130.',
   },
 };

@@ -32,6 +32,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   private handleResetLocalAndReload = () => {
     try {
+      window.localStorage.removeItem('spiced-spoon-draft-v2');
+      window.localStorage.removeItem('spiced-spoon-published-v2');
       window.localStorage.removeItem('spiced-spoon-draft-v1');
       window.localStorage.removeItem('spiced-spoon-published-v1');
       window.localStorage.removeItem('spiced-spoon-theme');

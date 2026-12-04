@@ -517,12 +517,12 @@ export function AdminSettingsPanel({section}: AdminSettingsPanelProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label htmlFor="cnt-phone" className="block text-xs font-medium text-slate-700 mb-1">
-                Verified Telephone Number (enables click-to-call)
+                Telephone Number (enables click-to-call)
               </label>
               <input
                 id="cnt-phone"
                 type="tel"
-                placeholder="e.g., (306) 555-0140"
+                placeholder="e.g., 306-351-2130"
                 value={draftConfig.contact.phone ?? ''}
                 onChange={(e) =>
                   updateDraft((prev) => ({
@@ -538,8 +538,30 @@ export function AdminSettingsPanel({section}: AdminSettingsPanelProps) {
             </div>
 
             <div>
+              <label htmlFor="cnt-whatsapp" className="block text-xs font-medium text-slate-700 mb-1">
+                WhatsApp Number (enables direct WhatsApp chat)
+              </label>
+              <input
+                id="cnt-whatsapp"
+                type="tel"
+                placeholder="e.g., 306-351-2130"
+                value={draftConfig.contact.whatsapp ?? ''}
+                onChange={(e) =>
+                  updateDraft((prev) => ({
+                    ...prev,
+                    contact: {
+                      ...prev.contact,
+                      whatsapp: e.target.value.trim() ? e.target.value : null,
+                    },
+                  }))
+                }
+                className="w-full min-h-[40px] px-3 rounded-lg border border-slate-300 text-sm text-slate-900"
+              />
+            </div>
+
+            <div>
               <label htmlFor="cnt-email" className="block text-xs font-medium text-slate-700 mb-1">
-                Verified Business Email (enables mailto inquiry form)
+                Verified Business Email (optional — enables mailto inquiry form)
               </label>
               <input
                 id="cnt-email"

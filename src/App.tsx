@@ -1,5 +1,6 @@
 import {lazy, Suspense, useCallback, useEffect, useState} from 'react';
 import {AboutSection} from './components/AboutSection';
+import {CombosSection} from './components/CombosSection';
 import {ContactSection} from './components/ContactSection';
 import {ErrorBoundary} from './components/ErrorBoundary';
 import {Footer} from './components/Footer';
@@ -91,9 +92,10 @@ function AppRouter() {
 
       <main id="main-content" className="flex-1">
         <HeroSection />
-        <AboutSection />
         <MenuSection />
+        <CombosSection />
         <GallerySection />
+        <AboutSection />
         <WhatsNewSection />
         <ContactSection />
       </main>

@@ -46,6 +46,28 @@ export const THEME_PRESETS: ThemePresetDefinition[] = [
     },
   },
   {
+    id: 'system',
+    name: 'System',
+    tagline: 'Automatically matches each visitor device light or dark preference.',
+    config: {
+      presetId: 'system',
+      mode: 'system',
+      primaryColor: '#6b1d2f',
+      secondaryColor: '#7c5c1d',
+      accentColor: '#b8292f',
+      backgroundColor: '#faf7f2',
+      surfaceColor: '#ffffff',
+      surfaceAltColor: '#f3ede4',
+      borderColor: '#e5ddd0',
+      textColor: '#1c1917',
+      textMutedColor: '#57534e',
+      buttonStyle: 'rounded',
+      cardStyle: 'bordered',
+      headerAppearance: 'sticky-glass',
+      footerAppearance: 'surface',
+    },
+  },
+  {
     id: 'warm-cream',
     name: 'Warm Cream',
     tagline: 'Bakery & spice pantry warmth with roasted cinnamon and antique brass.',
@@ -114,7 +136,5 @@ export const THEME_PRESETS: ThemePresetDefinition[] = [
 ];
 
 export function getPresetById(id: ThemePresetId): ThemePresetDefinition {
-  return (
-    THEME_PRESETS.find((preset) => preset.id === id) ?? THEME_PRESETS[0]
-  );
+  return THEME_PRESETS.find((preset) => preset.id === id) ?? THEME_PRESETS[0];
 }

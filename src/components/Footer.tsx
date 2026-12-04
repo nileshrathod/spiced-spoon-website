@@ -2,6 +2,7 @@ import {Lock} from 'lucide-react';
 import {useSiteContent} from '../context/SiteContentContext';
 import {useResolvedAssetUrl} from '../hooks/useLocalMediaUrl';
 import {assetUrl} from '../utils/assets';
+import {normalizeDialHref, normalizeWhatsAppHref} from '../utils/pricing';
 import {FacebookIcon, InstagramIcon, YouTubeIcon} from './SocialIcons';
 
 interface FooterProps {
@@ -10,20 +11,25 @@ interface FooterProps {
 
 const footerLinks = [
   {href: '#home', label: 'Home'},
-  {href: '#about', label: 'About'},
   {href: '#menu', label: 'Menu'},
+  {href: '#combos', label: 'Combos'},
   {href: '#gallery', label: 'Gallery'},
-  {href: '#whats-new', label: "What's New"},
+  {href: '#about', label: 'About'},
   {href: '#contact', label: 'Contact'},
 ];
 
 export function Footer({onOpenAdmin}: FooterProps) {
   const currentYear = new Date().getFullYear();
-  const {publicConfig, effectiveTheme} = useSiteContent();
+  const {publicConfig, effectiveTheme, effectiveThemeMode} = useSiteContent();
   const {business, homepage, social, contact} = publicConfig;
   const logoSrc = useResolvedAssetUrl(business.logoPath, business.logoLocalMediaId);
+  const isWordmarkLogo =
+    !business.logoLocalMediaId &&
+    business.logoPath.includes('spiced-spoon-logo');
 
   const isDarkContrast = effectiveTheme.footerAppearance === 'dark-contrast';
+  const isDarkSurface = isDarkContrast || effectiveThemeMode === 'dark';
+
   const footerBgClass = isDarkContrast
     ? 'bg-[#151312] text-[#F4EFE6] border-t border-white/10'
     : effectiveTheme.footerAppearance === 'minimal'
@@ -33,6 +39,8 @@ export function Footer({onOpenAdmin}: FooterProps) {
   const mutedClass = isDarkContrast ? 'text-[#B6AEA2]' : 'text-[var(--ss-text-muted)]';
   const borderClass = isDarkContrast ? 'border-white/15' : 'border-[var(--ss-border)]';
 
+  const whatsappNum = contact.whatsapp || contact.phone;
+
   return (
     <footer className={footerBgClass}>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14">
@@ -41,21 +49,44 @@ export function Footer({onOpenAdmin}: FooterProps) {
           <div className="md:col-span-5 space-y-4">
             <a
               href="#home"
-              className="inline-flex items-center gap-3 hover:opacity-85 transition-opacity"
+              className="inline-flex items-center gap-3 hover:opacity-90 transition-opacity"
             >
-              {logoSrc && (
-                <img
-                  src={logoSrc}
-                  alt={business.logoAlt}
-                  width={38}
-                  height={38}
-                  className="w-9 h-9 rounded-lg object-contain"
-                />
+              {logoSrc ? (
+                isWordmarkLogo ? (
+                  <span
+                    className={`inline-flex items-center rounded-lg ${
+                      isDarkSurface ? 'bg-[#faf7f2] px-2.5 py-1' : ''
+                    }`}
+                  >
+                    <img
+                      src={logoSrc}
+                      alt={business.logoAlt}
+                      width={145}
+                      height={55}
+                      className="h-10 w-auto object-contain"
+                    />
+                  </span>
+                ) : (
+                  <>
+                    <img
+                      src={logoSrc}
+                      alt={business.logoAlt}
+                      width={38}
+                      height={38}
+                      className="w-9 h-9 rounded-lg object-contain"
+                    />
+                    <span className="font-display text-xl font-semibold">
+                      {business.businessName}
+                    </span>
+                  </>
+                )
+              ) : (
+                <span className="font-display text-xl font-semibold">
+                  {business.businessName}
+                </span>
               )}
-              <span className="font-display text-xl font-semibold">
-                {business.businessName}
-              </span>
             </a>
+
             <p className={`text-sm leading-relaxed ${mutedClass} max-w-sm`}>
               {homepage.footerSummary}
             </p>
@@ -118,10 +149,22 @@ export function Footer({onOpenAdmin}: FooterProps) {
               {contact.phone && (
                 <li className="tabular-nums">
                   <a
-                    href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`}
-                    className="hover:opacity-80 transition-opacity"
+                    href={normalizeDialHref(contact.phone)}
+                    className="hover:underline"
                   >
-                    {contact.phone}
+                    Call: {contact.phone}
+                  </a>
+                </li>
+              )}
+              {whatsappNum && (
+                <li className="tabular-nums">
+                  <a
+                    href={normalizeWhatsAppHref(whatsappNum)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:underline"
+                  >
+                    WhatsApp: {whatsappNum}
                   </a>
                 </li>
               )}
@@ -129,14 +172,11 @@ export function Footer({onOpenAdmin}: FooterProps) {
                 <li>
                   <a
                     href={`mailto:${contact.email}`}
-                    className="hover:opacity-80 transition-opacity break-all"
+                    className="hover:underline break-all"
                   >
                     {contact.email}
                   </a>
                 </li>
-              )}
-              {!contact.phone && !contact.email && (
-                <li>Official contact details will be added upon opening.</li>
               )}
             </ul>
           </div>

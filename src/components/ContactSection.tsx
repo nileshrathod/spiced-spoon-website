@@ -1,6 +1,15 @@
 import {type FormEvent, useState} from 'react';
-import {Clock, ExternalLink, Mail, MapPin, Phone, Send} from 'lucide-react';
+import {
+  Clock,
+  ExternalLink,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+  Send,
+} from 'lucide-react';
 import {useSiteContent} from '../context/SiteContentContext';
+import {normalizeDialHref, normalizeWhatsAppHref} from '../utils/pricing';
 import {FacebookIcon, InstagramIcon} from './SocialIcons';
 
 export function ContactSection() {
@@ -18,9 +27,8 @@ export function ContactSection() {
       ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(business.streetAddress)}`
       : contact.cityMapsFallbackUrl);
 
-  const cleanTelHref = contact.phone
-    ? `tel:${contact.phone.replace(/[^\d+]/g, '')}`
-    : null;
+  const phoneValue = contact.phone;
+  const whatsappValue = contact.whatsapp || contact.phone;
 
   const cardClass =
     effectiveTheme.cardStyle === 'shadow'
@@ -66,7 +74,7 @@ export function ContactSection() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          {/* Left: Verified Contact & Hours Card */}
+          {/* Left: Verified Location, Call/WhatsApp & Hours Card */}
           <div className={`lg:col-span-6 ${cardClass} p-6 sm:p-8 flex flex-col justify-between gap-6`}>
             <div className="space-y-6">
               <div className="flex items-start gap-4">
@@ -89,7 +97,7 @@ export function ContactSection() {
                   >
                     <span>
                       {business.streetAddress
-                        ? 'Get Directions'
+                        ? 'Get Directions on Google Maps'
                         : 'View Regina, SK on Google Maps'}
                     </span>
                     <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -101,17 +109,33 @@ export function ContactSection() {
                 <div className="w-10 h-10 rounded-lg bg-[var(--ss-surface-alt)] border border-[var(--ss-border)] flex items-center justify-center shrink-0 text-[var(--ss-burgundy)]">
                   <Phone className="w-5 h-5" aria-hidden="true" />
                 </div>
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <h3 className="text-sm font-semibold text-[var(--ss-text)]">
-                    Telephone
+                    Call / WhatsApp
                   </h3>
-                  {contact.phone && cleanTelHref ? (
-                    <a
-                      href={cleanTelHref}
-                      className="text-base font-medium text-[var(--ss-burgundy)] hover:underline tabular-nums"
-                    >
-                      {contact.phone}
-                    </a>
+                  {phoneValue ? (
+                    <div className="flex flex-wrap items-center gap-3">
+                      <a
+                        href={normalizeDialHref(phoneValue)}
+                        className="text-base font-semibold text-[var(--ss-burgundy)] hover:underline tabular-nums"
+                      >
+                        {phoneValue}
+                      </a>
+                      {whatsappValue && (
+                        <a
+                          href={normalizeWhatsAppHref(
+                            whatsappValue,
+                            `Hello ${business.businessName}, I have a question about your menu and Opening Day Specials.`,
+                          )}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
+                        >
+                          <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                          <span>Message on WhatsApp</span>
+                        </a>
+                      )}
+                    </div>
                   ) : (
                     <p className="text-sm text-[var(--ss-text-muted)]">
                       Pending confirmation — please reach out via Instagram or Facebook.
@@ -120,28 +144,24 @@ export function ContactSection() {
                 </div>
               </div>
 
-              <div className="flex items-start gap-4 pt-5 border-t border-[var(--ss-border)]">
-                <div className="w-10 h-10 rounded-lg bg-[var(--ss-surface-alt)] border border-[var(--ss-border)] flex items-center justify-center shrink-0 text-[var(--ss-burgundy)]">
-                  <Mail className="w-5 h-5" aria-hidden="true" />
-                </div>
-                <div className="space-y-1">
-                  <h3 className="text-sm font-semibold text-[var(--ss-text)]">
-                    Email
-                  </h3>
-                  {contact.email ? (
+              {contact.email && (
+                <div className="flex items-start gap-4 pt-5 border-t border-[var(--ss-border)]">
+                  <div className="w-10 h-10 rounded-lg bg-[var(--ss-surface-alt)] border border-[var(--ss-border)] flex items-center justify-center shrink-0 text-[var(--ss-burgundy)]">
+                    <Mail className="w-5 h-5" aria-hidden="true" />
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="text-sm font-semibold text-[var(--ss-text)]">
+                      Email
+                    </h3>
                     <a
                       href={`mailto:${contact.email}`}
                       className="text-base font-medium text-[var(--ss-burgundy)] hover:underline break-all"
                     >
                       {contact.email}
                     </a>
-                  ) : (
-                    <p className="text-sm text-[var(--ss-text-muted)]">
-                      No public business email published yet.
-                    </p>
-                  )}
+                  </div>
                 </div>
-              </div>
+              )}
 
               <div className="flex items-start gap-4 pt-5 border-t border-[var(--ss-border)]">
                 <div className="w-10 h-10 rounded-lg bg-[var(--ss-surface-alt)] border border-[var(--ss-border)] flex items-center justify-center shrink-0 text-[var(--ss-burgundy)]">
@@ -152,14 +172,14 @@ export function ContactSection() {
                     Opening Hours
                   </h3>
                   {business.openingHours.length > 0 ? (
-                    <dl className="space-y-1 text-sm">
+                    <dl className="space-y-1.5 text-sm">
                       {business.openingHours.map((row, idx) => (
                         <div
                           key={`${row.days}-${idx}`}
-                          className="flex items-center justify-between gap-4"
+                          className="flex flex-wrap items-center justify-between gap-2"
                         >
                           <dt className="text-[var(--ss-text-muted)]">{row.days}</dt>
-                          <dd className="font-medium text-[var(--ss-text)] tabular-nums">
+                          <dd className="font-semibold text-[var(--ss-text)] tabular-nums">
                             {row.hours}
                           </dd>
                         </div>
@@ -175,7 +195,7 @@ export function ContactSection() {
             </div>
           </div>
 
-          {/* Right: Social Direct Contact OR Honest Mailto Composer */}
+          {/* Right: Direct Call/WhatsApp & Social Channels OR Mailto Composer */}
           <div className={`lg:col-span-6 ${cardClass} p-6 sm:p-8 flex flex-col justify-between gap-6`}>
             {contact.email ? (
               <div>
@@ -184,8 +204,7 @@ export function ContactSection() {
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-[var(--ss-text-muted)]">
                   Draft your message below. Clicking &ldquo;Open Email App&rdquo; launches
-                  your default email application with the recipient and message prefilled;
-                  you will need to click Send inside your email app.
+                  your default email application with the recipient and message prefilled.
                 </p>
 
                 <form onSubmit={handleMailtoSubmit} className="mt-6 space-y-4">
@@ -253,8 +272,7 @@ export function ContactSection() {
                   {launchedMailClient && (
                     <p className="text-xs leading-relaxed text-[var(--ss-text-muted)]">
                       Your default email application was requested to open with a
-                      prefilled draft to {contact.email}. Please complete sending the
-                      message from your email client.
+                      prefilled draft to {contact.email}.
                     </p>
                   )}
                 </form>
@@ -263,29 +281,47 @@ export function ContactSection() {
               <div className="flex flex-col justify-between h-full gap-8">
                 <div className="space-y-3">
                   <p className="text-xs font-medium text-[var(--ss-gold)]">
-                    Direct Messaging
+                    Direct Messaging &amp; Updates
                   </p>
                   <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--ss-text)]">
-                    Message us on social media
+                    Connect on WhatsApp or Social Media
                   </h3>
                   <p className="text-sm sm:text-base leading-relaxed text-[var(--ss-text-muted)]">
-                    Since no public email address has been published yet, the best way
-                    to reach {business.businessName} is directly through our official Instagram or
-                    Facebook pages.
+                    Reach {business.businessName} directly by phone or WhatsApp at{' '}
+                    {phoneValue || 'our official social channels'}, or follow our
+                    Instagram and Facebook pages for opening announcements.
                   </p>
                 </div>
 
                 <div className="space-y-3">
-                  {social.instagramUrl && (
+                  {whatsappValue && (
                     <a
-                      href={social.instagramUrl}
+                      href={normalizeWhatsAppHref(
+                        whatsappValue,
+                        `Hello ${business.businessName}, I would like to connect regarding your Opening Day Specials!`,
+                      )}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="ss-btn flex items-center justify-between gap-3 w-full min-h-[48px] px-5 py-3.5 bg-[var(--ss-burgundy)] hover:bg-[var(--ss-burgundy-hover)] text-[var(--ss-on-accent)] text-sm font-semibold transition-colors"
                     >
                       <span className="flex items-center gap-2.5">
+                        <MessageCircle className="w-5 h-5" aria-hidden="true" />
+                        <span className="tabular-nums">WhatsApp {whatsappValue}</span>
+                      </span>
+                      <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    </a>
+                  )}
+
+                  {social.instagramUrl && (
+                    <a
+                      href={social.instagramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ss-btn flex items-center justify-between gap-3 w-full min-h-[48px] px-5 py-3.5 border border-[var(--ss-border)] bg-[var(--ss-surface-alt)] hover:bg-[var(--ss-border)]/45 text-[var(--ss-text)] text-sm font-semibold transition-colors"
+                    >
+                      <span className="flex items-center gap-2.5">
                         <InstagramIcon className="w-5 h-5" />
-                        <span>Message on Instagram ({social.instagramHandle})</span>
+                        <span>Follow Instagram ({social.instagramHandle})</span>
                       </span>
                       <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
                     </a>

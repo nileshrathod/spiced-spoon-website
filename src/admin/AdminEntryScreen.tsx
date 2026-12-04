@@ -25,7 +25,7 @@ export function AdminEntryScreen({
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900 flex flex-col justify-center items-center p-4 sm:p-6">
+    <div className="ss-admin-root min-h-screen bg-slate-100 text-slate-900 flex flex-col justify-center items-center p-4 sm:p-6">
       <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-6">
         <div className="flex items-center justify-between gap-4 pb-5 border-b border-slate-200">
           <div className="flex items-center gap-3">
@@ -33,9 +33,9 @@ export function AdminEntryScreen({
               <img
                 src={logoSrc}
                 alt={draftConfig.business.logoAlt}
-                width={40}
-                height={40}
-                className="w-10 h-10 rounded-lg object-contain"
+                width={96}
+                height={36}
+                className="h-9 w-auto max-w-[110px] rounded-md object-contain shrink-0"
               />
             )}
             <div>

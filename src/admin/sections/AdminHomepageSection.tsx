@@ -275,13 +275,182 @@ export function AdminHomepageSection({onPreviewSite}: AdminHomepageSectionProps)
         </div>
       </div>
 
-      {/* Banners & Featured Toggles */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
-        <h3 className="text-base font-semibold text-slate-900">
-          Homepage Banners &amp; Featured Highlights
-        </h3>
+      {/* Opening Day Specials Banner & Featured Toggles */}
+      <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h3 className="text-base font-semibold text-slate-900">
+            Opening Day Specials Announcement Banner
+          </h3>
+          <label className="flex items-center gap-2 text-sm font-medium text-slate-800">
+            <input
+              type="checkbox"
+              checked={draftConfig.openingAnnouncement.enabled}
+              onChange={(e) =>
+                updateDraft((prev) => ({
+                  ...prev,
+                  openingAnnouncement: {
+                    ...prev.openingAnnouncement,
+                    enabled: e.target.checked,
+                  },
+                }))
+              }
+              className="w-4 h-4 accent-[#6B1D2F]"
+            />
+            <span>Banner Enabled</span>
+          </label>
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="oa-headline" className="block text-xs font-medium text-slate-700 mb-1">
+              Banner Headline
+            </label>
+            <input
+              id="oa-headline"
+              type="text"
+              value={draftConfig.openingAnnouncement.headline}
+              onChange={(e) =>
+                updateDraft((prev) => ({
+                  ...prev,
+                  openingAnnouncement: {
+                    ...prev.openingAnnouncement,
+                    headline: e.target.value,
+                  },
+                }))
+              }
+              className="w-full min-h-[40px] px-3 rounded-lg border border-slate-300 text-sm text-slate-900"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="oa-badge" className="block text-xs font-medium text-slate-700 mb-1">
+              Tagline / Top Bar Text
+            </label>
+            <input
+              id="oa-badge"
+              type="text"
+              value={draftConfig.openingAnnouncement.badgeText}
+              onChange={(e) =>
+                updateDraft((prev) => ({
+                  ...prev,
+                  openingAnnouncement: {
+                    ...prev.openingAnnouncement,
+                    badgeText: e.target.value,
+                  },
+                }))
+              }
+              className="w-full min-h-[40px] px-3 rounded-lg border border-slate-300 text-sm text-slate-900"
+            />
+          </div>
+
+          <div className="md:col-span-2">
+            <label htmlFor="oa-subheadline" className="block text-xs font-medium text-slate-700 mb-1">
+              Announcement Copy
+            </label>
+            <textarea
+              id="oa-subheadline"
+              rows={2}
+              value={draftConfig.openingAnnouncement.subheadline}
+              onChange={(e) =>
+                updateDraft((prev) => ({
+                  ...prev,
+                  openingAnnouncement: {
+                    ...prev.openingAnnouncement,
+                    subheadline: e.target.value,
+                  },
+                }))
+              }
+              className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm text-slate-900"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="oa-date" className="block text-xs font-medium text-slate-700 mb-1">
+              Event Date Label
+            </label>
+            <input
+              id="oa-date"
+              type="text"
+              value={draftConfig.openingAnnouncement.eventDateLabel}
+              onChange={(e) =>
+                updateDraft((prev) => ({
+                  ...prev,
+                  openingAnnouncement: {
+                    ...prev.openingAnnouncement,
+                    eventDateLabel: e.target.value,
+                  },
+                }))
+              }
+              className="w-full min-h-[40px] px-3 rounded-lg border border-slate-300 text-sm text-slate-900"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="oa-time" className="block text-xs font-medium text-slate-700 mb-1">
+              Event Hours
+            </label>
+            <input
+              id="oa-time"
+              type="text"
+              value={draftConfig.openingAnnouncement.eventTimeLabel}
+              onChange={(e) =>
+                updateDraft((prev) => ({
+                  ...prev,
+                  openingAnnouncement: {
+                    ...prev.openingAnnouncement,
+                    eventTimeLabel: e.target.value,
+                  },
+                }))
+              }
+              className="w-full min-h-[40px] px-3 rounded-lg border border-slate-300 text-sm text-slate-900"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="oa-address" className="block text-xs font-medium text-slate-700 mb-1">
+              Event Address
+            </label>
+            <input
+              id="oa-address"
+              type="text"
+              value={draftConfig.openingAnnouncement.address}
+              onChange={(e) =>
+                updateDraft((prev) => ({
+                  ...prev,
+                  openingAnnouncement: {
+                    ...prev.openingAnnouncement,
+                    address: e.target.value,
+                  },
+                }))
+              }
+              className="w-full min-h-[40px] px-3 rounded-lg border border-slate-300 text-sm text-slate-900"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="oa-phone" className="block text-xs font-medium text-slate-700 mb-1">
+              Call / WhatsApp Number
+            </label>
+            <input
+              id="oa-phone"
+              type="text"
+              value={draftConfig.openingAnnouncement.phone}
+              onChange={(e) =>
+                updateDraft((prev) => ({
+                  ...prev,
+                  openingAnnouncement: {
+                    ...prev.openingAnnouncement,
+                    phone: e.target.value,
+                    whatsapp: e.target.value,
+                  },
+                }))
+              }
+              className="w-full min-h-[40px] px-3 rounded-lg border border-slate-300 text-sm text-slate-900"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-slate-100">
           <label className="flex items-center gap-2.5 text-sm text-slate-800">
             <input
               type="checkbox"
@@ -311,7 +480,7 @@ export function AdminHomepageSection({onPreviewSite}: AdminHomepageSectionProps)
               onChange={(e) => updateHp({showPromotionalBanner: e.target.checked})}
               className="w-4 h-4 accent-[#6B1D2F]"
             />
-            <span>Show Promotional Banner above Hero</span>
+            <span>Show Secondary Promotional Strip above Banner</span>
           </label>
 
           {hp.showPromotionalBanner && (
@@ -331,26 +500,6 @@ export function AdminHomepageSection({onPreviewSite}: AdminHomepageSectionProps)
                 className="min-h-[40px] px-3 rounded-lg border border-slate-300 text-sm text-slate-900"
               />
             </div>
-          )}
-
-          <label className="flex items-center gap-2.5 text-sm font-medium text-slate-800 pt-2">
-            <input
-              type="checkbox"
-              checked={hp.showOpeningAnnouncementBanner}
-              onChange={(e) => updateHp({showOpeningAnnouncementBanner: e.target.checked})}
-              className="w-4 h-4 accent-[#6B1D2F]"
-            />
-            <span>Show Opening Announcement Notice</span>
-          </label>
-
-          {hp.showOpeningAnnouncementBanner && (
-            <input
-              type="text"
-              placeholder="Verified opening announcement text..."
-              value={hp.openingAnnouncementText}
-              onChange={(e) => updateHp({openingAnnouncementText: e.target.value})}
-              className="w-full min-h-[40px] px-3 rounded-lg border border-slate-300 text-sm text-slate-900"
-            />
           )}
         </div>
       </div>
