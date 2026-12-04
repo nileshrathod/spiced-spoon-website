@@ -1,3 +1,4 @@
+import {lazy, Suspense, useCallback, useEffect, useState} from 'react';
 import {AboutSection} from './components/AboutSection';
 import {ContactSection} from './components/ContactSection';
 import {Footer} from './components/Footer';
@@ -6,10 +7,74 @@ import {HeroSection} from './components/HeroSection';
 import {MenuSection} from './components/MenuSection';
 import {Navbar} from './components/Navbar';
 import {WhatsNewSection} from './components/WhatsNewSection';
-import {useTheme} from './hooks/useTheme';
+import {SiteContentProvider, useSiteContent} from './context/SiteContentContext';
 
-export default function App() {
-  const {theme, toggleTheme} = useTheme();
+const AdminApp = lazy(() =>
+  import('./admin/AdminApp').then((mod) => ({default: mod.AdminApp})),
+);
+
+function checkIsAdminRoute(): boolean {
+  if (typeof window === 'undefined') return false;
+  const cleanPath = window.location.pathname.replace(/\/+$/, '');
+  return cleanPath.endsWith('/admin') || window.location.hash === '#/admin';
+}
+
+function getBasePath(): string {
+  const base = import.meta.env.BASE_URL || '/';
+  return base.endsWith('/') ? base : `${base}/`;
+}
+
+function AppRouter() {
+  const [isAdmin, setIsAdmin] = useState<boolean>(checkIsAdminRoute);
+  const {setPreviewActive} = useSiteContent();
+
+  useEffect(() => {
+    const syncRoute = () => setIsAdmin(checkIsAdminRoute());
+    window.addEventListener('popstate', syncRoute);
+    window.addEventListener('hashchange', syncRoute);
+    return () => {
+      window.removeEventListener('popstate', syncRoute);
+      window.removeEventListener('hashchange', syncRoute);
+    };
+  }, []);
+
+  const navigateToAdmin = useCallback(() => {
+    const base = getBasePath();
+    window.history.pushState({}, '', `${base}admin`);
+    setPreviewActive(false);
+    setIsAdmin(true);
+    window.scrollTo({top: 0, behavior: 'auto'});
+  }, [setPreviewActive]);
+
+  const navigateToPublic = useCallback(
+    (preservePreview: boolean) => {
+      const base = getBasePath();
+      window.history.pushState({}, '', base);
+      if (!preservePreview) {
+        setPreviewActive(false);
+      }
+      setIsAdmin(false);
+      window.scrollTo({top: 0, behavior: 'auto'});
+    },
+    [setPreviewActive],
+  );
+
+  if (isAdmin) {
+    return (
+      <Suspense
+        fallback={
+          <div className="min-h-screen bg-slate-100 text-slate-700 flex items-center justify-center p-6 text-sm font-medium">
+            Loading Spiced Spoon Admin Studio...
+          </div>
+        }
+      >
+        <AdminApp
+          onExitToPublic={() => navigateToPublic(false)}
+          onPreviewSite={() => navigateToPublic(true)}
+        />
+      </Suspense>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--ss-bg)] text-[var(--ss-text)]">
@@ -20,7 +85,7 @@ export default function App() {
         Skip to main content
       </a>
 
-      <Navbar theme={theme} onToggleTheme={toggleTheme} />
+      <Navbar onOpenAdmin={navigateToAdmin} />
 
       <main id="main-content" className="flex-1">
         <HeroSection />
@@ -31,7 +96,15 @@ export default function App() {
         <ContactSection />
       </main>
 
-      <Footer />
+      <Footer onOpenAdmin={navigateToAdmin} />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <SiteContentProvider>
+      <AppRouter />
+    </SiteContentProvider>
   );
 }

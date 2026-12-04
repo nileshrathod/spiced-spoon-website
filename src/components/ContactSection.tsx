@@ -1,10 +1,11 @@
 import {type FormEvent, useState} from 'react';
 import {Clock, ExternalLink, Mail, MapPin, Phone, Send} from 'lucide-react';
-import {siteContent} from '../content/siteContent';
+import {useSiteContent} from '../context/SiteContentContext';
 import {FacebookIcon, InstagramIcon} from './SocialIcons';
 
 export function ContactSection() {
-  const {contact, social, cityRegion, businessName} = siteContent;
+  const {publicConfig, effectiveTheme} = useSiteContent();
+  const {contact, business, social} = publicConfig;
 
   const [senderName, setSenderName] = useState('');
   const [subject, setSubject] = useState('');
@@ -12,20 +13,27 @@ export function ContactSection() {
   const [launchedMailClient, setLaunchedMailClient] = useState(false);
 
   const resolvedMapsUrl =
-    contact.mapsUrl ||
-    (contact.streetAddress
-      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(contact.streetAddress)}`
+    business.mapsUrl ||
+    (business.streetAddress
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(business.streetAddress)}`
       : contact.cityMapsFallbackUrl);
 
   const cleanTelHref = contact.phone
     ? `tel:${contact.phone.replace(/[^\d+]/g, '')}`
     : null;
 
+  const cardClass =
+    effectiveTheme.cardStyle === 'shadow'
+      ? 'ss-card-shadow'
+      : effectiveTheme.cardStyle === 'tinted'
+        ? 'ss-card-tinted'
+        : 'ss-card-bordered';
+
   const handleMailtoSubmit = (event: FormEvent) => {
     event.preventDefault();
     if (!contact.email) return;
 
-    const fullSubject = subject.trim() || `Inquiry for ${businessName}`;
+    const fullSubject = subject.trim() || `Inquiry for ${business.businessName}`;
     const bodyLines = [
       senderName.trim() ? `Name: ${senderName.trim()}` : '',
       '',
@@ -50,19 +58,17 @@ export function ContactSection() {
             Contact &amp; Location
           </p>
           <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--ss-text)]">
-            Connect with Spiced Spoon
+            {contact.heading}
           </h2>
           <p className="mt-3 text-base text-[var(--ss-text-muted)]">
-            Serving {cityRegion}. Verified street address, phone, and hours will be
-            posted here as soon as our doors open.
+            {contact.intro}
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           {/* Left: Verified Contact & Hours Card */}
-          <div className="lg:col-span-6 rounded-2xl border border-[var(--ss-border)] bg-[var(--ss-surface)] p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <div className={`lg:col-span-6 ${cardClass} p-6 sm:p-8 flex flex-col justify-between gap-6`}>
             <div className="space-y-6">
-              {/* Location / Address */}
               <div className="flex items-start gap-4">
                 <div className="w-10 h-10 rounded-lg bg-[var(--ss-surface-alt)] border border-[var(--ss-border)] flex items-center justify-center shrink-0 text-[var(--ss-burgundy)]">
                   <MapPin className="w-5 h-5" aria-hidden="true" />
@@ -72,7 +78,8 @@ export function ContactSection() {
                     Location
                   </h3>
                   <p className="text-base text-[var(--ss-text-muted)]">
-                    {contact.streetAddress ?? `${cityRegion} (Exact address to be announced)`}
+                    {business.streetAddress ??
+                      `${business.cityRegion} (Exact address to be announced)`}
                   </p>
                   <a
                     href={resolvedMapsUrl}
@@ -81,14 +88,15 @@ export function ContactSection() {
                     className="inline-flex items-center gap-1.5 pt-1 text-sm font-semibold text-[var(--ss-burgundy)] hover:underline"
                   >
                     <span>
-                      {contact.streetAddress ? 'Get Directions' : 'View Regina, SK on Google Maps'}
+                      {business.streetAddress
+                        ? 'Get Directions'
+                        : 'View Regina, SK on Google Maps'}
                     </span>
                     <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                   </a>
                 </div>
               </div>
 
-              {/* Telephone */}
               <div className="flex items-start gap-4 pt-5 border-t border-[var(--ss-border)]">
                 <div className="w-10 h-10 rounded-lg bg-[var(--ss-surface-alt)] border border-[var(--ss-border)] flex items-center justify-center shrink-0 text-[var(--ss-burgundy)]">
                   <Phone className="w-5 h-5" aria-hidden="true" />
@@ -112,7 +120,6 @@ export function ContactSection() {
                 </div>
               </div>
 
-              {/* Email */}
               <div className="flex items-start gap-4 pt-5 border-t border-[var(--ss-border)]">
                 <div className="w-10 h-10 rounded-lg bg-[var(--ss-surface-alt)] border border-[var(--ss-border)] flex items-center justify-center shrink-0 text-[var(--ss-burgundy)]">
                   <Mail className="w-5 h-5" aria-hidden="true" />
@@ -136,7 +143,6 @@ export function ContactSection() {
                 </div>
               </div>
 
-              {/* Opening Hours */}
               <div className="flex items-start gap-4 pt-5 border-t border-[var(--ss-border)]">
                 <div className="w-10 h-10 rounded-lg bg-[var(--ss-surface-alt)] border border-[var(--ss-border)] flex items-center justify-center shrink-0 text-[var(--ss-burgundy)]">
                   <Clock className="w-5 h-5" aria-hidden="true" />
@@ -145,11 +151,11 @@ export function ContactSection() {
                   <h3 className="text-sm font-semibold text-[var(--ss-text)]">
                     Opening Hours
                   </h3>
-                  {contact.openingHours.length > 0 ? (
+                  {business.openingHours.length > 0 ? (
                     <dl className="space-y-1 text-sm">
-                      {contact.openingHours.map((row) => (
+                      {business.openingHours.map((row, idx) => (
                         <div
-                          key={row.days}
+                          key={`${row.days}-${idx}`}
                           className="flex items-center justify-between gap-4"
                         >
                           <dt className="text-[var(--ss-text-muted)]">{row.days}</dt>
@@ -170,7 +176,7 @@ export function ContactSection() {
           </div>
 
           {/* Right: Social Direct Contact OR Honest Mailto Composer */}
-          <div className="lg:col-span-6 rounded-2xl border border-[var(--ss-border)] bg-[var(--ss-surface)] p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <div className={`lg:col-span-6 ${cardClass} p-6 sm:p-8 flex flex-col justify-between gap-6`}>
             {contact.email ? (
               <div>
                 <h3 className="font-display text-2xl font-semibold text-[var(--ss-text)]">
@@ -212,7 +218,7 @@ export function ContactSection() {
                       type="text"
                       value={subject}
                       onChange={(e) => setSubject(e.target.value)}
-                      placeholder={`Question for ${businessName}`}
+                      placeholder={`Question for ${business.businessName}`}
                       required
                       className="w-full min-h-[44px] px-3.5 rounded-lg border border-[var(--ss-border)] bg-[var(--ss-bg)] text-sm text-[var(--ss-text)]"
                     />
@@ -238,7 +244,7 @@ export function ContactSection() {
 
                   <button
                     type="submit"
-                    className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-lg bg-[var(--ss-burgundy)] hover:bg-[var(--ss-burgundy-hover)] text-[var(--ss-on-accent)] text-sm font-semibold transition-colors cursor-pointer"
+                    className="ss-btn inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 bg-[var(--ss-burgundy)] hover:bg-[var(--ss-burgundy-hover)] text-[var(--ss-on-accent)] text-sm font-semibold transition-colors cursor-pointer"
                   >
                     <Send className="w-4 h-4" aria-hidden="true" />
                     <span>Open Email App</span>
@@ -264,37 +270,41 @@ export function ContactSection() {
                   </h3>
                   <p className="text-sm sm:text-base leading-relaxed text-[var(--ss-text-muted)]">
                     Since no public email address has been published yet, the best way
-                    to reach Spiced Spoon is directly through our official Instagram or
+                    to reach {business.businessName} is directly through our official Instagram or
                     Facebook pages.
                   </p>
                 </div>
 
                 <div className="space-y-3">
-                  <a
-                    href={social.instagramUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-between gap-3 w-full min-h-[48px] px-5 py-3.5 rounded-xl bg-[var(--ss-burgundy)] hover:bg-[var(--ss-burgundy-hover)] text-[var(--ss-on-accent)] text-sm font-semibold transition-colors"
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <InstagramIcon className="w-5 h-5" />
-                      <span>Message on Instagram ({social.instagramHandle})</span>
-                    </span>
-                    <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  </a>
+                  {social.instagramUrl && (
+                    <a
+                      href={social.instagramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ss-btn flex items-center justify-between gap-3 w-full min-h-[48px] px-5 py-3.5 bg-[var(--ss-burgundy)] hover:bg-[var(--ss-burgundy-hover)] text-[var(--ss-on-accent)] text-sm font-semibold transition-colors"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <InstagramIcon className="w-5 h-5" />
+                        <span>Message on Instagram ({social.instagramHandle})</span>
+                      </span>
+                      <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    </a>
+                  )}
 
-                  <a
-                    href={social.facebookUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-between gap-3 w-full min-h-[48px] px-5 py-3.5 rounded-xl border border-[var(--ss-border)] bg-[var(--ss-surface-alt)] hover:bg-[var(--ss-border)]/45 text-[var(--ss-text)] text-sm font-semibold transition-colors"
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <FacebookIcon className="w-5 h-5" />
-                      <span>Visit {social.facebookLabel}</span>
-                    </span>
-                    <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  </a>
+                  {social.facebookUrl && (
+                    <a
+                      href={social.facebookUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ss-btn flex items-center justify-between gap-3 w-full min-h-[48px] px-5 py-3.5 border border-[var(--ss-border)] bg-[var(--ss-surface-alt)] hover:bg-[var(--ss-border)]/45 text-[var(--ss-text)] text-sm font-semibold transition-colors"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <FacebookIcon className="w-5 h-5" />
+                        <span>Visit {social.facebookLabel}</span>
+                      </span>
+                      <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    </a>
+                  )}
                 </div>
               </div>
             )}

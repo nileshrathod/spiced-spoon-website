@@ -5,8 +5,8 @@
  * ============================================================================
  * SPICED SPOON — THEME TOKENS & COLOR SYSTEM
  * ============================================================================
- * Edit these CSS variables to customize Spiced Spoon's palette for both
- * light and dark themes in one place.
+ * Default values below are synchronized dynamically at runtime by
+ * SiteContentContext when an Admin theme preset or custom palette is active.
  */
 :root {
   --ss-bg: #faf7f2;
@@ -21,6 +21,9 @@
   --ss-gold: #7c5c1d;
   --ss-gold-rule: #c59b48;
   --ss-on-accent: #faf7f2;
+
+  --ss-btn-radius: 0.5rem;
+  --ss-card-radius: 1rem;
 
   --font-display: 'Playfair Display', Georgia, Cambria, serif;
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -85,4 +88,27 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.ss-btn {
+  border-radius: var(--ss-btn-radius);
+}
+
+.ss-card-bordered {
+  border-radius: var(--ss-card-radius);
+  border: 1px solid var(--ss-border);
+  background-color: var(--ss-surface);
+}
+
+.ss-card-shadow {
+  border-radius: var(--ss-card-radius);
+  border: 1px solid var(--ss-border);
+  background-color: var(--ss-surface);
+  box-shadow: 0 10px 28px -12px rgba(24, 20, 21, 0.14);
+}
+
+.ss-card-tinted {
+  border-radius: var(--ss-card-radius);
+  border: 1px solid var(--ss-border);
+  background-color: var(--ss-surface-alt);
 }

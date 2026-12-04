@@ -1,8 +1,16 @@
-import {siteContent} from '../content/siteContent';
+import {useSiteContent} from '../context/SiteContentContext';
 import {ResilientImage} from './SocialIcons';
 
 export function AboutSection() {
-  const {about} = siteContent;
+  const {publicConfig, effectiveTheme} = useSiteContent();
+  const {homepage} = publicConfig;
+
+  const cardClass =
+    effectiveTheme.cardStyle === 'shadow'
+      ? 'ss-card-shadow'
+      : effectiveTheme.cardStyle === 'tinted'
+        ? 'ss-card-tinted'
+        : 'ss-card-bordered';
 
   return (
     <section
@@ -13,11 +21,12 @@ export function AboutSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-stretch">
           {/* Left Photography Frame */}
           <div className="lg:col-span-5 flex">
-            <div className="w-full overflow-hidden rounded-2xl border border-[var(--ss-border)] bg-[var(--ss-surface)]">
+            <div className={`w-full overflow-hidden ${cardClass}`}>
               <div className="aspect-[4/3] lg:aspect-auto lg:h-full w-full">
                 <ResilientImage
-                  src={about.imagePath}
-                  alt={about.imageAlt}
+                  src={homepage.aboutImagePath}
+                  localMediaId={homepage.aboutLocalMediaId}
+                  alt={homepage.aboutImageAlt}
                   loading="lazy"
                   fallbackTitle="Spiced Spoon Kitchen Craft"
                   className="w-full h-full object-cover"
@@ -33,21 +42,21 @@ export function AboutSection() {
                 About Spiced Spoon
               </p>
               <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--ss-text)]">
-                {about.heading}
+                {homepage.aboutHeading}
               </h2>
               <p className="mt-4 text-lg font-medium leading-relaxed text-[var(--ss-text)]">
-                {about.lead}
+                {homepage.aboutLead}
               </p>
               <div className="mt-4 space-y-4 text-base leading-relaxed text-[var(--ss-text-muted)]">
-                {about.paragraphs.map((paragraph, index) => (
+                {homepage.aboutParagraphs.map((paragraph, index) => (
                   <p key={index}>{paragraph}</p>
                 ))}
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-[var(--ss-border)]">
-              {about.highlights.map((item) => (
-                <div key={item.title} className="space-y-1.5">
+              {homepage.aboutHighlights.map((item, idx) => (
+                <div key={`${item.title}-${idx}`} className="space-y-1.5">
                   <h3 className="font-sans text-sm font-semibold text-[var(--ss-text)]">
                     {item.title}
                   </h3>

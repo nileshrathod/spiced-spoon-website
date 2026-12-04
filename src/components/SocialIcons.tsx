@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {UtensilsCrossed} from 'lucide-react';
-import {assetUrl} from '../utils/assets';
+import {useResolvedAssetUrl} from '../hooks/useLocalMediaUrl';
 
 export function InstagramIcon({className = 'w-5 h-5'}: {className?: string}) {
   return (
@@ -38,8 +38,27 @@ export function FacebookIcon({className = 'w-5 h-5'}: {className?: string}) {
   );
 }
 
+export function YouTubeIcon({className = 'w-5 h-5'}: {className?: string}) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z" />
+      <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02" />
+    </svg>
+  );
+}
+
 interface ResilientImageProps {
-  src: string;
+  src: string | null | undefined;
+  localMediaId?: string | null;
   alt: string;
   className?: string;
   loading?: 'eager' | 'lazy';
@@ -48,14 +67,16 @@ interface ResilientImageProps {
 
 export function ResilientImage({
   src,
+  localMediaId,
   alt,
   className = '',
   loading = 'lazy',
   fallbackTitle = 'Spiced Spoon',
 }: ResilientImageProps) {
   const [hasError, setHasError] = useState(false);
+  const resolvedSrc = useResolvedAssetUrl(src, localMediaId);
 
-  if (hasError) {
+  if (!resolvedSrc || hasError) {
     return (
       <div
         role="img"
@@ -70,7 +91,7 @@ export function ResilientImage({
 
   return (
     <img
-      src={assetUrl(src)}
+      src={resolvedSrc}
       alt={alt}
       loading={loading}
       referrerPolicy="no-referrer"
